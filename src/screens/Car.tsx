@@ -1,26 +1,25 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Check, PenLine, Search, Trash2, X } from 'lucide-react';
 import { BackHeader, toast } from '../components/ui';
 import { CarImage, CAR_MANIFEST, selectionFromCar, type CarSelection } from '../components/CarImage';
 import { useStore } from '../store/useStore';
 import { BODY_LABEL } from '../domain/equipment';
-import { CAR_COLORS, assetIdFor, type CarColorKey } from '../domain/vehicles';
-import { VEHICLE_MODELS, findGeneration, findVehicleModel } from '../data/vehicleCatalog';
-import { searchCars, type CarModel } from '../data/cars';
+import { CAR_COLORS, resolveCarImage, type CarColorKey } from '../domain/vehicles';
+import { VEHICLE_MODELS, findGeneration } from '../data/vehicleCatalog';
+import { failedSearchSummary, normalizeQuery, popularModels, searchVehicles, type VehicleHit } from '../data/vehicleSearch';
+import { track } from '../lib/analytics';
 import type { BodyType, CarProfile } from '../domain/types';
 import '../styles/car.css';
 
 const BODIES = Object.keys(BODY_LABEL) as BodyType[];
 
-/** Модель из общего списка поиска → модель библиотеки (Vesta SW → Vesta, кузов универсал). */
-function toVehicle(c: CarModel) {
-  const exact = findVehicleModel(c.make, c.model);
-  if (exact) return { vehicle: exact, body: c.body };
-  const base = VEHICLE_MODELS.find(
-    (v) => v.make === c.make && c.model.toLowerCase().startsWith(v.model.toLowerCase() + ' '),
-  );
-  return base ? { vehicle: base, body: c.body } : null;
+const POPULAR = popularModels(24);
+
+function resultSelection({ model, generation, body }: Omit<VehicleHit, 'score'>) {
+  const matches = (b: { body: BodyType; variant?: string }) => !!body && b.body === body.body && b.variant === body.variant;
+  const gen = generation ?? model.generations.find((g) => g.bodies.some(matches)) ?? model.generations[0];
+  return { gen, body: gen.bodies.find(matches) ?? gen.bodies[0] };
 }
 
 export function CarScreen() {
@@ -40,24 +39,42 @@ export function CarScreen() {
   const [modelName, setModelName] = useState(car?.model ?? '');
   const [q, setQ] = useState('');
   const [showAll, setShowAll] = useState(false);
+  const lastSearch = useRef('');
 
   const vehicle = VEHICLE_MODELS.find((v) => v.id === modelId);
   const generation = vehicle?.generations.find((g) => g.id === generationId);
   const selection: CarSelection = { generationId: manual ? undefined : generationId, body, variant, color };
-  const asset = generationId ? CAR_MANIFEST[assetIdFor(generationId, body, variant)] : undefined;
-  // все цвета палитры; готовые изображения — с отметкой, остальные сохраняются и догенерируются
+  const image = resolveCarImage(CAR_MANIFEST, selection);
+  const asset = image.asset;
   const colors = CAR_COLORS;
   const colorName = CAR_COLORS.find((c) => c.key === color)?.name ?? '';
+  const query = normalizeQuery(q);
+  const results = useMemo(() => searchVehicles(query, 12), [query]);
 
-  const results = useMemo(() => (q.trim() ? searchCars(q, 8) : []), [q]);
-  const popular = VEHICLE_MODELS.filter((v) => v.popular);
+  useEffect(() => {
+    if (!query) {
+      lastSearch.current = '';
+      return;
+    }
+    if (query.length < 2) return;
+    const timeout = window.setTimeout(() => {
+      if (lastSearch.current === query) return;
+      lastSearch.current = query;
+      track('vehicle_search', { results: results.length === 0 ? '0' : results.length === 1 ? '1' : '2+' });
+      if (!results.length) track('vehicle_search_failed', failedSearchSummary(query));
+    }, 850);
+    return () => window.clearTimeout(timeout);
+  }, [query, results]);
 
-  const pickVehicle = (vid: string, preferBody?: BodyType) => {
-    const v = VEHICLE_MODELS.find((x) => x.id === vid)!;
-    const gen = v.generations.find((g) => g.bodies.some((b) => b.body === preferBody)) ?? v.generations[0];
-    const b = gen.bodies.find((x) => x.body === preferBody) ?? gen.bodies[0];
+  const pickVehicle = (hit: Omit<VehicleHit, 'score'>) => {
+    const { gen, body: b } = resultSelection(hit);
+    if (query && lastSearch.current !== query) {
+      lastSearch.current = query;
+      track('vehicle_search', { results: results.length === 1 ? '1' : '2+' });
+    }
+    if (modelId !== hit.model.id || generationId !== gen.id || body !== b.body || variant !== b.variant) setEngine('');
     setManual(false);
-    setModelId(v.id);
+    setModelId(hit.model.id);
     setGenerationId(gen.id);
     setBody(b.body);
     setVariant(b.variant);
@@ -67,6 +84,7 @@ export function CarScreen() {
 
   const pickGeneration = (gid: string) => {
     const gen = vehicle!.generations.find((g) => g.id === gid)!;
+    if (gid !== generationId) setEngine('');
     setGenerationId(gid);
     const keep = gen.bodies.find((b) => b.body === body && b.variant === variant) ?? gen.bodies.find((b) => b.body === body);
     const b = keep ?? gen.bodies[0];
@@ -92,6 +110,12 @@ export function CarScreen() {
       if (!make.trim()) return toast('Укажите марку');
       profile = { make: make.trim(), model: modelName.trim(), body, color: colorName, colorKey: color, engine: engine.trim() || undefined };
     }
+    const details = generation && !manual && vehicle ? { model: vehicle.id, generation: generation.id } : { manual: true };
+    if (!car) track('vehicle_added', details);
+    else if (['make', 'model', 'generationId', 'body', 'bodyVariant'].some((key) => car[key as keyof CarProfile] !== profile[key as keyof CarProfile])) {
+      track('vehicle_changed', details);
+    }
+    if (manual) track('vehicle_manual_entry');
     setCar(profile);
     toast('Автомобиль сохранён');
     nav(-1);
@@ -109,7 +133,7 @@ export function CarScreen() {
           <CarImage selection={selection} width={360} paintName={colorName} eager />
         </div>
         <div className="car-stage-meta">
-          <div className="h2" data-testid="car-title">{title}</div>
+          <div className="h2 car-stage-title" data-testid="car-title">{title}</div>
           <div className="muted" style={{ fontSize: 14, marginTop: 4 }}>
             {[generation && !manual ? `${generation.code} · ${generation.years}` : null, bodyLabel, colorName].filter(Boolean).join(' · ')}
           </div>
@@ -119,8 +143,16 @@ export function CarScreen() {
             </div>
           )}
           {asset && generation?.imageNote && <div className="car-stage-note">{generation.imageNote}</div>}
-          {asset && !asset.colors[color] && (
-            <div className="car-stage-note">Цвет «{colorName}» для этой модели ещё не подготовлен — показан {CAR_COLORS.find((c) => c.key === asset.defaultColor)?.name.toLowerCase()}</div>
+          {image.colorUnavailable && (
+            <div className="car-stage-note">Изображение в другом цвете. В профиле сохранится цвет «{colorName}».</div>
+          )}
+          {asset?.sourceUrl && (
+            <p className="car-stage-note">
+              <a className="src-link" href={asset.sourceUrl} target="_blank" rel="noreferrer" title={asset.source}>Фото и автор</a>
+              {' · '}
+              <a href={asset.licenseUrl} target="_blank" rel="noreferrer">{asset.license}</a>
+              <span className="car-credit">{asset.source}</span>
+            </p>
           )}
         </div>
       </section>
@@ -202,7 +234,7 @@ export function CarScreen() {
           </div>
           <label className="field">
             <span>Двигатель (необязательно)</span>
-            <input className="input" value={engine} placeholder="2.5 л" onChange={(e) => setEngine(e.target.value)} />
+            <input className="input" value={engine} placeholder="Например, 2.0 л" onChange={(e) => setEngine(e.target.value)} />
           </label>
           <button className="btn btn-primary block" style={{ minHeight: 58 }} onClick={save} data-testid="car-save">
             <Check size={20} /> Сохранить
@@ -213,7 +245,7 @@ export function CarScreen() {
       <div className="eyebrow" style={{ margin: '24px 0 10px' }}>Сменить автомобиль</div>
       <div className="search">
         <Search size={20} />
-        <input className="input" placeholder="Марка или модель: «мазда 6», «camry»" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Поиск автомобиля" data-testid="car-search" />
+        <input className="input" placeholder="Марка, модель или код: «BMW G28»" maxLength={100} value={q} onChange={(e) => setQ(e.target.value)} aria-label="Поиск автомобиля" data-testid="car-search" />
         {q && (
           <button className="clear" aria-label="Очистить" onClick={() => setQ('')}>
             <X size={18} />
@@ -223,32 +255,16 @@ export function CarScreen() {
 
       {q.trim() && (
         <div className="car-results">
-          {results.map((c) => {
-            const v = toVehicle(c);
+          {results.map((hit) => {
+            const { gen, body: b } = resultSelection(hit);
             return (
-              <button
-                key={c.id}
-                className="car-result"
-                onClick={() => {
-                  if (v) pickVehicle(v.vehicle.id, v.body);
-                  else {
-                    setManual(true);
-                    setModelId(undefined);
-                    setGenerationId(undefined);
-                    setMake(c.make);
-                    setModelName(c.model);
-                    setBody(c.body);
-                    setVariant(undefined);
-                    setQ('');
-                  }
-                }}
-              >
+              <button key={hit.model.id} className="car-result" onClick={() => pickVehicle(hit)}>
                 <span className="car-result-art">
-                  <CarImage selection={v ? { generationId: v.vehicle.generations[0].id, body: v.body } : { body: c.body }} width={92} />
+                  <CarImage selection={{ generationId: gen.id, body: b.body, variant: b.variant }} width={92} />
                 </span>
-                <span style={{ flex: 1, textAlign: 'left' }}>
-                  <b>{c.make} {c.model}</b>
-                  <span className="muted" style={{ display: 'block', fontSize: 12.5 }}>{c.bodyName ?? BODY_LABEL[c.body]}</span>
+                <span className="car-result-text">
+                  <b>{hit.model.make} {hit.model.model}</b>
+                  <small>{gen.code} · {b.label ?? BODY_LABEL[b.body]}</small>
                 </span>
               </button>
             );
@@ -261,11 +277,11 @@ export function CarScreen() {
         <>
           <div className="eyebrow" style={{ margin: '14px 0 10px' }}>Популярные</div>
           <div className="car-popular">
-            {popular.slice(0, showAll ? undefined : 8).map((v) => {
+            {POPULAR.slice(0, showAll ? undefined : 8).map((v) => {
               const gen = v.generations[0];
               const b = gen.bodies[0];
               return (
-                <button key={v.id} className={`car-pop ${v.id === modelId && !manual ? 'on' : ''}`} onClick={() => pickVehicle(v.id)} data-testid="car-pop">
+                <button key={v.id} className={`car-pop ${v.id === modelId && !manual ? 'on' : ''}`} onClick={() => pickVehicle({ model: v })} data-testid="car-pop">
                   <CarImage selection={{ generationId: gen.id, body: b.body, variant: b.variant }} width={132} />
                   <b>{v.make} {v.model}</b>
                   <span>{gen.code}</span>
@@ -273,16 +289,16 @@ export function CarScreen() {
               );
             })}
           </div>
-          {!showAll && popular.length > 8 && (
+          {!showAll && POPULAR.length > 8 && (
             <button className="btn btn-secondary block" style={{ marginTop: 10 }} onClick={() => setShowAll(true)}>
-              Все модели · {popular.length}
+              Больше популярных моделей
             </button>
           )}
         </>
       )}
 
       {!manual && (
-        <button className="btn btn-ghost block" style={{ marginTop: 10 }} onClick={() => { setManual(true); setModelId(undefined); setGenerationId(undefined); }}>
+        <button className="btn btn-ghost block" style={{ marginTop: 10 }} onClick={() => { setManual(true); setModelId(undefined); setGenerationId(undefined); setVariant(undefined); }}>
           <PenLine size={16} /> Моей машины нет в списке
         </button>
       )}

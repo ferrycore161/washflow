@@ -18,14 +18,19 @@ export interface VehicleBody {
 }
 
 export interface VehicleGeneration {
-  /** Стабильный id: <make>-<model>-<code>, например mazda-6-gj. */
+  /** Стабильный id: <make>-<model>-<code>, например mazda-6-gj. Не меняется — на него ссылаются профили и изображения. */
   id: string;
   /** Код поколения: GJ, XV70, G20… */
   code: string;
   years: string;
+  /** Первый и последний год выпуска (последний — null, если выпускается). */
+  from: number;
+  to: number | null;
   bodies: VehicleBody[];
-  /** Год, по которому рендерится изображение (типичный для поколения в РФ). */
-  renderYear?: number;
+  /** Визуально заметный рестайлинг, выделенный отдельно. */
+  facelift?: boolean;
+  /** Дополнительные написания для поиска. */
+  alias?: string[];
   /** Пояснение к изображению: отличие от версии для РФ или причина, почему изображения нет. */
   imageNote?: string;
 }
@@ -37,7 +42,17 @@ export interface VehicleModel {
   /** Альтернативные написания для поиска. */
   alias?: string[];
   generations: VehicleGeneration[];
+  /** Популярность в РФ 0…10 — порядок в списках и поиске. */
+  pop: number;
   popular?: boolean;
+}
+
+export interface VehicleMake {
+  id: string;
+  name: string;
+  alias: string[];
+  country: string;
+  models: VehicleModel[];
 }
 
 export type CarColorKey =
@@ -88,6 +103,16 @@ export interface CarAsset {
   /** Файлы по цветам: путь относительно корня сайта. */
   colors: Partial<Record<CarColorKey, string>>;
   defaultColor: CarColorKey;
+  /** Фотография с фоном и ссылками на оригинал и лицензию. */
+  sourceUrl?: string;
+  licenseUrl?: string;
+  /**
+   * Маска кузова (оттенки серого: белый — окраска, чёрный — стёкла, фары, решётка, колёса).
+   * Получена из двух рендеров одной модели в разных цветах; позволяет перекрасить исходное
+   * изображение `colors[base]` в любой цвет палитры без отдельного файла на каждый цвет.
+   */
+  mask?: string;
+  base?: CarColorKey;
   width: number;
   height: number;
   /** Откуда изображение и на каких условиях используется. */
@@ -109,12 +134,14 @@ export interface ResolvedCarImage {
   shownColor?: CarColorKey;
   /** Выбранный цвет недоступен для этого ассета. */
   colorUnavailable?: boolean;
+  /** Цвет, в который нужно перекрасить `src` по маске (готового файла в этом цвете нет). */
+  recolor?: CarColorKey;
   body: BodyType;
 }
 
 /**
- * Подбор изображения: точный ассет «поколение + кузов» в выбранном цвете;
- * если цвета нет — ассет в цвете по умолчанию с пометкой; если ассета нет — fallback по кузову.
+ * Подбор изображения: точный ассет «поколение + кузов» в выбранном цвете; если файла в этом цвете нет,
+ * но есть маска кузова — перекраска; иначе — цвет по умолчанию с пометкой; нет ассета — fallback по кузову.
  */
 export function resolveCarImage(
   manifest: CarAssetManifest,
@@ -122,6 +149,9 @@ export function resolveCarImage(
 ): ResolvedCarImage {
   const asset = sel.generationId ? manifest[assetIdFor(sel.generationId, sel.body, sel.variant)] : undefined;
   if (!asset) return { kind: 'fallback', body: sel.body };
+  if (sel.color && !asset.colors[sel.color] && asset.mask && asset.base && asset.colors[asset.base]) {
+    return { kind: 'asset', asset, src: asset.colors[asset.base], shownColor: sel.color, recolor: sel.color, body: sel.body };
+  }
   const want = sel.color && asset.colors[sel.color] ? sel.color : asset.defaultColor;
   return {
     kind: 'asset',

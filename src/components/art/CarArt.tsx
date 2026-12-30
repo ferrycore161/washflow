@@ -146,7 +146,11 @@ interface Spec {
   spokes: { n: number; twin: boolean; w: number };
 }
 
-const SPECS: Record<BodyType, Spec> = {
+/** Кузова, для которых нарисован силуэт; пикап, купе и фургон рисуются ближайшим. */
+type ArtBody = 'hatchback' | 'sedan' | 'wagon' | 'crossover' | 'suv' | 'minivan';
+const ART_BODY: Partial<Record<BodyType, ArtBody>> = { pickup: 'suv', coupe: 'sedan', van: 'minivan' };
+
+const SPECS: Record<ArtBody, Spec> = {
   sedan: {
     r: 25, xr: 88, xf: 276, arch: 28.5, sill: 120, x0: 19, x1: 343, roofY: 34, beltY: 65, shoulderY: 75,
     start: [24, 118], end: [334, 120],
@@ -356,7 +360,7 @@ export function CarArt({
   style,
 }: CarArtProps) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, '');
-  const s = SPECS[body] ?? SPECS.sedan;
+  const s = SPECS[(ART_BODY[body] ?? body) as ArtBody] ?? SPECS.sedan;
   const base = paint ?? color ?? DEFAULT_PAINT;
   const L = luma(base);
   const light = L > 0.55;

@@ -25,6 +25,7 @@ import { analyzeNeeds, compatibility, missingMethodsText, shopLinks, type NeedId
 import type { Accessory } from '../domain/shopSchema';
 import type { EquipmentType, Product } from '../domain/types';
 import { equipmentSubtitle } from './Equipment';
+import { track } from '../lib/analytics';
 
 const NEED_ICON: Record<NeedId, JSX.Element> = {
   phase1: <FlaskConical size={20} />,
@@ -63,6 +64,7 @@ function StoreLinks({ query, productId, officialUrl, offers }: { query: string; 
           key={l.store + l.url}
           className={`store-link s-${l.store} ${l.direct ? 'direct' : ''}`}
           href={l.url}
+          onClick={() => track('external_shop_clicked', { store: l.store, direct: l.direct })}
           target="_blank"
           rel="noreferrer noopener"
           title={l.direct ? 'Проверенная ссылка на товар' : `Поиск «${query}»`}
@@ -79,17 +81,21 @@ function ProductShopCard({ p, onBought }: { p: Product; onBought: (p: Product) =
   const nav = useNavigate();
   const equipment = useStore((s) => s.equipment);
   const products = useProducts();
+  const openProduct = () => {
+    track('product_recommendation_opened', { category: p.category });
+    nav(`/product/${p.id}`);
+  };
   const comp = compatibility(p, equipment);
   const map = useMemo(() => new Map(products.map((x) => [x.id, x])), [products]);
   return (
     <article className="card shop-card fade-up" data-testid="shop-card">
       <div className="shop-card-top">
-        <button className="shop-art" onClick={() => nav(`/product/${p.id}`)} aria-label={`Карточка ${p.brand} ${p.name}`}>
+        <button className="shop-art" onClick={openProduct} aria-label={`Карточка ${p.brand} ${p.name}`}>
           <ProductImage product={p} size={112} />
         </button>
         <div style={{ minWidth: 0, flex: 1 }}>
           <div className="eyebrow" style={{ letterSpacing: '0.08em' }}>{p.brand}</div>
-          <button className="h3 shop-name" onClick={() => nav(`/product/${p.id}`)}>{p.name}</button>
+          <button className="h3 shop-name" onClick={openProduct}>{p.name}</button>
           {p.subtitle && <div className="muted shop-sub">{p.subtitle}</div>}
           <div className="shop-fit">
             {comp.equipment.length > 0 ? (

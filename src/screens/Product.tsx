@@ -1,3 +1,4 @@
+import { track } from '../lib/analytics';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AlertTriangle, Check, Clock, ExternalLink, Layers, Pencil, Plus, ShieldAlert, ShieldCheck, Trash2 } from 'lucide-react';
@@ -253,6 +254,7 @@ export function CustomProduct() {
     upsertProducts([product]);
     const pk = Number(pkg) || 1000;
     addOwned(product.id, pk, pk);
+    track('chemical_added');
     toast('Средство добавлено');
     nav('/chemistry');
   };

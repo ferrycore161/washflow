@@ -1,6 +1,7 @@
 import { BUNDLED_PRODUCTS } from '../store/catalog';
 import { useStore, uid } from '../store/useStore';
 import type { Product } from '../domain/types';
+import { track } from '../lib/analytics';
 
 /**
  * Демонстрационный профиль для проверки: Mazda 6, Marolex 2 л, распылитель на флакон FastQuartz,
@@ -62,4 +63,5 @@ export function loadDemoProfile() {
   }
   if (placeholders.length) st.upsertProducts(placeholders);
   st.setOnboarded(true);
+  track('demo_profile_loaded');
 }

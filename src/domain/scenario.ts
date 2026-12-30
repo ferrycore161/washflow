@@ -1,5 +1,5 @@
 import { computeRecipe, formatMl } from './dilution';
-import { BODY_SOLUTION_NEED, EQUIPMENT_META, METHOD_LABEL } from './equipment';
+import { BODY_SOLUTION_NEED, EQUIPMENT_META, METHOD_LABEL, bodySize } from './equipment';
 import type {
   Application,
   ApplicationMethod,
@@ -138,9 +138,8 @@ export function solutionVolume(
   if (app?.dilution.kind === 'ready' && method !== 'foam_lance' && method !== 'hpw_injector') {
     const c = app.consumptionMl;
     if (!c) return null;
-    const small = body === 'hatchback' || body === 'sedan';
-    const big = body === 'suv' || body === 'minivan';
-    const v = small ? (body === 'hatchback' ? c.from : (c.from + c.to) / 2) : big ? c.to : (c.from + 3 * c.to) / 4;
+    const size = bodySize(body);
+    const v = size === 'small' ? (body === 'hatchback' ? c.from : (c.from + c.to) / 2) : size === 'large' ? c.to : (c.from + 3 * c.to) / 4;
     return Math.min(eq.fillMl, Math.round(v / 5) * 5);
   }
   switch (method) {
@@ -211,12 +210,13 @@ function consumptionFor(app: Application, car: CarProfile | null | undefined): n
   const c = app.consumptionMl;
   if (!c) return null;
   const body = car?.body ?? 'sedan';
+  const size = bodySize(body);
   const v =
     body === 'hatchback'
       ? c.from
-      : body === 'sedan'
+      : size === 'small'
         ? (c.from + c.to) / 2
-        : body === 'suv' || body === 'minivan'
+        : size === 'large'
           ? c.to
           : (c.from + 3 * c.to) / 4;
   return Math.round(v / 5) * 5;
@@ -427,6 +427,16 @@ const MINUTES: Record<ScenarioStep['kind'], number> = {
   dry: 10,
 };
 
+export function totalConsumption(steps: readonly ScenarioStep[]): Record<string, number> {
+  const consumption: Record<string, number> = {};
+  for (const step of steps) {
+    if (step.recipe && step.productId) {
+      consumption[step.productId] = (consumption[step.productId] ?? 0) + step.recipe.chemMl;
+    }
+  }
+  return consumption;
+}
+
 export function buildScenario(input: ScenarioInput): Scenario {
   seq = 0;
   const { settings, car, equipment } = input;
@@ -571,12 +581,7 @@ export function buildScenario(input: ScenarioInput): Scenario {
     skippable: true,
   });
 
-  const consumption: Record<string, number> = {};
-  for (const s of steps) {
-    if (s.recipe && s.productId) {
-      consumption[s.productId] = (consumption[s.productId] ?? 0) + s.recipe.chemMl;
-    }
-  }
+  const consumption = totalConsumption(steps);
 
   const estMinutes = steps.reduce((sum, s) => sum + (s.timerSec ? Math.ceil(s.timerSec / 60) : MINUTES[s.kind]), 0);
   const hasP1 = picks.some((p) => p.role === 'phase1');

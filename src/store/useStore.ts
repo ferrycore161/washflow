@@ -1,5 +1,8 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
+import { migrateCarProfile } from '../data/vehicleCatalog';
+import { durationBucket, track } from '../lib/analytics';
+import { totalConsumption } from '../domain/scenario';
 import type {
   CarProfile,
   Equipment,
@@ -83,7 +86,7 @@ export const useStore = create<AppState>()(
     (set, get) => ({
       ...initial,
       setOnboarded: (v) => set({ onboarded: v }),
-      setCar: (car) => set({ car }),
+      setCar: (car) => set({ car: migrateCarProfile(car) }),
       upsertEquipment: (e) =>
         set((s) => {
           const exists = s.equipment.some((x) => x.id === e.id);
@@ -126,8 +129,12 @@ export const useStore = create<AppState>()(
             : [...s.favorites, productId],
         })),
       setSettings: (patch) => set((s) => ({ settings: { ...s.settings, ...patch } })),
-      startWash: (scenario) =>
-        set({ active: { scenario, index: 0, startedAt: Date.now(), done: [], skipped: [], timers: {} } }),
+      startWash: (scenario) => {
+        const previous = get().active;
+        if (previous) track('wash_abandoned', { scenario: previous.scenario.kind });
+        set({ active: { scenario, index: 0, startedAt: Date.now(), done: [], skipped: [], timers: {} } });
+        track('wash_started', { scenario: scenario.kind });
+      },
       goToStep: (index) =>
         set((s) => {
           if (!s.active) return {};
@@ -162,41 +169,40 @@ export const useStore = create<AppState>()(
           title: a.scenario.title,
           durationSec: Math.round((Date.now() - a.startedAt) / 1000),
           steps: a.done.length,
-          consumption: a.scenario.consumption,
+          consumption: totalConsumption(a.scenario.steps.filter((step) => a.done.includes(step.id))),
         };
         set((s) => {
           let owned = s.owned;
           if (applyConsumption) {
-            // списываем только средства, чьи шаги приготовления не были пропущены
-            const preparedProducts = new Set(
-              a.scenario.steps
-                .filter((st) => st.kind === 'prepare' && st.productId && !a.skipped.includes(st.id))
-                .map((st) => st.productId as string),
-            );
+            const deducted = new Set<string>();
             owned = owned.map((o) => {
-              const used = a.scenario.consumption[o.productId];
-              if (!used || !preparedProducts.has(o.productId)) return o;
+              const used = record.consumption[o.productId];
+              if (!used || deducted.has(o.productId)) return o;
+              deducted.add(o.productId);
               return { ...o, remainingMl: Math.max(0, o.remainingMl - used) };
-            });
-            // если одно средство куплено несколькими упаковками — списываем с первой
-            const seen = new Set<string>();
-            owned = owned.map((o, i) => {
-              if (seen.has(o.productId)) return s.owned[i];
-              seen.add(o.productId);
-              return o;
             });
           }
           return { active: null, owned, history: [record, ...s.history].slice(0, 50) };
         });
+        track('wash_completed', { scenario: a.scenario.kind, duration: durationBucket(record.durationSec) });
         return record;
       },
-      abortWash: () => set({ active: null }),
+      abortWash: () => {
+        const a = get().active;
+        if (!a) return;
+        set({ active: null });
+        track('wash_abandoned', { scenario: a.scenario.kind });
+      },
       resetAll: () => set({ ...initial }),
     }),
     {
       name: 'washflow:v1',
       version: 1,
       storage: createJSONStorage(() => localStorage),
+      merge: (saved, current) => {
+        const state = { ...current, ...(saved as Partial<AppState> | undefined) };
+        return { ...state, car: migrateCarProfile(state.car) };
+      },
     },
   ),
 );

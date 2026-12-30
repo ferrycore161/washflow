@@ -3,17 +3,22 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { readFileSync } from 'node:fs';
+import { version } from './package.json';
 
 // Изображения машин: цвет по умолчанию каждой модели — в предзагрузке (офлайн сразу),
 // остальные цвета кэшируются после первого показа.
 const carAssets = JSON.parse(readFileSync('src/data/carAssets.json', 'utf8')) as Record<
   string,
-  { colors: Record<string, string>; defaultColor: string; createdAt: string }
+  { colors: Record<string, string>; defaultColor: string; createdAt: string; mask?: string }
 >;
-const carPrecache = Object.values(carAssets).map((a) => ({ url: a.colors[a.defaultColor], revision: a.createdAt }));
+const carPrecache = Object.values(carAssets).flatMap((a) =>
+  [a.colors[a.defaultColor], a.mask].filter((path): path is string => !!path)
+    .map((url) => ({ url, revision: a.createdAt })),
+);
 
 export default defineConfig({
   base: './',
+  define: { __APP_VERSION__: JSON.stringify(version) },
   plugins: [
     react(),
     VitePWA({
@@ -63,6 +68,16 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.endsWith('/src/data/vehicleData.ts')) return 'vehicle-catalog';
+          if (id.endsWith('/src/data/catalog.json') || id.endsWith('/src/data/shop.json')) return 'wash-catalog';
+        },
+      },
+    },
+  },
   test: {
     globals: true,
     environment: 'jsdom',

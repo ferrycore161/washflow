@@ -1,143 +1,183 @@
-import type { BodyType } from '../domain/types';
-import type { VehicleGeneration, VehicleModel } from '../domain/vehicles';
+import type { BodyType, CarProfile } from '../domain/types';
+import type { VehicleBody, VehicleGeneration, VehicleMake, VehicleModel } from '../domain/vehicles';
+import { MAKES, type GenDef } from './vehicleData';
 
 /**
- * Каталог поколений. Добавление модели = одна запись здесь + (по желанию) ассет в манифесте.
- * Годы и коды — общеизвестные; если в РФ продавались не все кузова, указаны продававшиеся.
+ * Каталог автомобилей: данные из vehicleData.ts, разобранные в структуру
+ * Марка → Модель → Поколение → Кузов. Используется в поиске и при восстановлении профиля.
  */
-const g = (
-  modelId: string,
-  code: string,
-  years: string,
-  bodies: (BodyType | [BodyType, string] | [BodyType, string, string])[],
-  renderYear?: number,
-  imageNote?: string,
-): VehicleGeneration => ({
-  id: `${modelId}-${code.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
-  code,
-  years,
-  bodies: bodies.map((b) => (Array.isArray(b) ? { body: b[0], label: b[1], variant: b[2] } : { body: b })),
-  renderYear,
-  imageNote,
-});
 
-const model = (
-  make: string,
-  name: string,
-  gens: (id: string) => VehicleGeneration[],
-  extra: Partial<VehicleModel> = {},
-): VehicleModel => {
-  const id = `${make}-${name}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-+$/, '');
-  return { id, make, model: name, generations: gens(id), ...extra };
+const CYR: Record<string, string> = {
+  а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm',
+  н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'c', ч: 'ch', ш: 'sh', щ: 'sch',
+  ъ: '', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya',
 };
+/** Идентификатор из названия: латиница, цифры, дефисы (кириллица транслитерируется). */
+export const slug = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[а-яё]/g, (c) => CYR[c] ?? c)
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
 
-export const VEHICLE_MODELS: VehicleModel[] = [
-  model('Mazda', '6', (id) => [
-    g(id, 'GJ', '2012–2024', ['sedan', 'wagon'], 2019),
-    g(id, 'GH', '2007–2012', ['sedan', ['hatchback', 'Лифтбек'], 'wagon'], 2010),
-  ], { alias: ['мазда 6', 'mazda6', 'атенза', 'atenza'], popular: true }),
-  model('Mazda', '3', (id) => [
-    g(id, 'BP', '2019–', ['sedan', 'hatchback'], 2021),
-    g(id, 'BM', '2013–2019', ['sedan', 'hatchback'], 2016),
-  ], { alias: ['мазда 3', 'mazda3', 'аксела', 'axela'], popular: true }),
-  model('Mazda', 'CX-5', (id) => [
-    g(id, 'KF', '2017–', ['crossover'], 2021),
-    g(id, 'KE', '2011–2017', ['crossover'], 2015),
-  ], { alias: ['мазда сх5', 'cx5', 'сх-5'], popular: true }),
+const BODY_TYPES: BodyType[] = ['hatchback', 'sedan', 'wagon', 'crossover', 'suv', 'minivan', 'pickup', 'coupe', 'van'];
 
-  model('Kia', 'Rio', (id) => [
-    g(id, 'IV', '2017–2023', ['sedan', ['hatchback', 'X-Line']], 2019, 'Изображение — Kia Rio той же генерации для рынка США: фары и бампер отличаются от российской версии'),
-    g(id, 'III', '2011–2017', ['sedan', 'hatchback'], 2015),
-  ], { alias: ['киа рио'], popular: true }),
-  model('Kia', 'K5', (id) => [g(id, 'DL3', '2020–', ['sedan'], 2021)], { alias: ['киа к5'], popular: true }),
-  model('Kia', 'Seltos', (id) => [g(id, 'SP2', '2019–', ['crossover'], 2021)], { alias: ['киа селтос'], popular: true }),
-  model('Kia', 'Sportage', (id) => [
-    g(id, 'NQ5', '2021–', ['crossover'], 2023),
-    g(id, 'QL', '2016–2021', ['crossover'], 2019),
-  ], { alias: ['киа спортейдж', 'спортаж'], popular: true }),
-  model('Kia', 'Ceed', (id) => [g(id, 'CD', '2018–', ['hatchback', 'wagon'], 2020)], { alias: ['киа сид', 'cee d'] }),
-
-  model('Hyundai', 'Solaris', (id) => [
-    g(id, 'HCr', '2017–2022', ['sedan'], 2019, 'Hyundai Solaris нет в каталоге изображений Car Image API'),
-    g(id, 'RB', '2010–2017', ['sedan', 'hatchback'], 2015),
-  ], { alias: ['хендай солярис', 'солярис'], popular: true }),
-  model('Hyundai', 'Elantra', (id) => [
-    g(id, 'CN7', '2020–', ['sedan'], 2021),
-    g(id, 'AD', '2015–2020', ['sedan'], 2018),
-  ], { alias: ['хендай элантра'] }),
-  model('Hyundai', 'Sonata', (id) => [g(id, 'DN8', '2019–', ['sedan'], 2021)], { alias: ['хендай соната'] }),
-  model('Hyundai', 'Tucson', (id) => [
-    g(id, 'NX4', '2020–', ['crossover'], 2022),
-    g(id, 'TL', '2015–2020', ['crossover'], 2018),
-  ], { alias: ['хендай туксон', 'туссан'], popular: true }),
-
-  model('Toyota', 'Camry', (id) => [
-    g(id, 'XV70', '2017–2024', ['sedan'], 2020),
-    g(id, 'XV50', '2011–2017', ['sedan'], 2015),
-  ], { alias: ['тойота камри', 'камри'], popular: true }),
-  model('Toyota', 'Corolla', (id) => [
-    g(id, 'E210', '2018–', ['sedan'], 2020),
-    g(id, 'E180', '2013–2018', ['sedan'], 2016),
-  ], { alias: ['тойота королла'], popular: true }),
-  model('Toyota', 'RAV4', (id) => [
-    g(id, 'XA50', '2018–', ['crossover'], 2021),
-    g(id, 'XA40', '2012–2019', ['crossover'], 2016),
-  ], { alias: ['тойота рав4', 'рав 4'], popular: true }),
-  model('Toyota', 'Land Cruiser', (id) => [
-    g(id, '200', '2007–2021', ['suv'], 2016),
-    g(id, '300', '2021–', ['suv'], 2022),
-  ], { alias: ['ленд крузер', 'крузак', 'lc200'], popular: true }),
-
-  model('Lada', 'Vesta', (id) => [
-    g(id, '2015', '2015–2023', ['sedan', ['wagon', 'SW / SW Cross']], 2020),
-    g(id, 'NG', '2023–', ['sedan', 'wagon'], 2023),
-  ], { alias: ['лада веста', 'веста'], popular: true }),
-  model('Lada', 'Granta', (id) => [
-    g(id, 'FL', '2018–', ['sedan', ['hatchback', 'Лифтбек'], 'wagon'], 2020),
-    g(id, 'I', '2011–2018', ['sedan', ['hatchback', 'Лифтбек']], 2016),
-  ], { alias: ['лада гранта', 'гранта'], popular: true }),
-  model('Lada', 'Niva Travel', (id) => [g(id, '2020', '2020–', ['suv'], 2021, 'Niva Travel нет в каталоге изображений Car Image API')], {
-    alias: ['нива тревел', 'шевроле нива', 'chevrolet niva'],
-    popular: true,
-  }),
-  model('Lada', 'Niva Legend', (id) => [g(id, '2021', '2021–', [['suv', '3 двери', '3d'], ['suv', '5 дверей', '5d']], 2021)], {
-    alias: ['нива легенд', 'нива', '4x4', 'ваз 2121'],
-    popular: true,
-  }),
-
-  model('Volkswagen', 'Polo', (id) => [
-    g(id, 'Liftback', '2020–', [['hatchback', 'Лифтбек']], 2021, 'В каталоге изображений есть только европейский хэтчбек Polo, а не российский лифтбек'),
-    g(id, 'Sedan', '2010–2020', ['sedan'], 2016, 'Российского Polo Sedan нет в каталоге изображений'),
-  ], { alias: ['фольксваген поло', 'поло'], popular: true }),
-  model('Volkswagen', 'Tiguan', (id) => [g(id, 'II', '2016–', ['crossover'], 2021)], { alias: ['фольксваген тигуан', 'тигуан'], popular: true }),
-  model('Volkswagen', 'Passat', (id) => [g(id, 'B8', '2014–', ['sedan', 'wagon'], 2018, 'В каталоге изображений есть только американский Passat, внешне отличающийся от европейского B8')], { alias: ['фольксваген пассат', 'пассат'] }),
-
-  model('Skoda', 'Octavia', (id) => [
-    g(id, 'A8', '2020–', [['hatchback', 'Лифтбек'], 'wagon'], 2021),
-    g(id, 'A7', '2013–2020', [['hatchback', 'Лифтбек'], 'wagon'], 2018),
-  ], { alias: ['шкода октавия', 'октавия'], popular: true }),
-  model('Skoda', 'Rapid', (id) => [
-    g(id, 'II', '2020–', [['hatchback', 'Лифтбек']], 2021),
-    g(id, 'I', '2012–2020', [['hatchback', 'Лифтбек']], 2018),
-  ], { alias: ['шкода рапид', 'рапид'], popular: true }),
-  model('Skoda', 'Kodiaq', (id) => [g(id, 'I', '2016–', ['crossover'], 2021)], { alias: ['шкода кодиак', 'кодиак'] }),
-
-  model('BMW', '3 Series', (id) => [g(id, 'G20', '2018–', ['sedan'], 2020)], { alias: ['бмв 3', 'тройка', '3er'], popular: true }),
-  model('BMW', '5 Series', (id) => [g(id, 'G30', '2016–2023', ['sedan'], 2018)], { alias: ['бмв 5', 'пятёрка', '5er'], popular: true }),
-  model('Mercedes-Benz', 'E-Class', (id) => [g(id, 'W213', '2016–2023', ['sedan'], 2018)], { alias: ['мерседес е', 'ешка', 'e-klasse'], popular: true }),
-  model('Haval', 'Jolion', (id) => [g(id, 'I', '2020–', ['crossover'], 2022)], { alias: ['хавал джолион', 'джолион'], popular: true }),
-];
-
-export function findVehicleModel(make: string, modelName: string): VehicleModel | undefined {
-  const n = (s: string) => s.toLowerCase().replace(/[^a-z0-9а-я]/g, '');
-  return VEHICLE_MODELS.find((m) => n(m.make) === n(make) && (n(m.model) === n(modelName) || n(m.make + m.model) === n(make + modelName)));
+/** `body[/вариант][:Подпись]`; `liftback` — хэтчбек с подписью «Лифтбек». */
+export function parseBodies(spec: string): VehicleBody[] {
+  return spec
+    .trim()
+    .split(/\s+/)
+    .map((tok) => {
+      const [head, label] = tok.split(':');
+      const [rawBody, variant] = head.split('/');
+      const liftback = rawBody === 'liftback';
+      const body = (liftback ? 'hatchback' : rawBody) as BodyType;
+      if (!BODY_TYPES.includes(body)) throw new Error(`Неизвестный кузов «${rawBody}» в «${spec}»`);
+      const b: VehicleBody = { body };
+      if (variant) b.variant = variant;
+      if (label) b.label = label.replace(/_/g, ' ');
+      else if (liftback) b.label = 'Лифтбек';
+      return b;
+    });
 }
 
+export function parseYears(years: string): { from: number; to: number | null } {
+  const m = years.match(/^(\d{4})–(\d{4})?$/);
+  if (!m) throw new Error(`Годы в формате «2015–2020» или «2015–»: ${years}`);
+  return { from: Number(m[1]), to: m[2] ? Number(m[2]) : null };
+}
+
+function buildGeneration(modelId: string, [code, years, bodies, o = {}]: GenDef): VehicleGeneration {
+  return {
+    id: o.id ?? `${modelId}-${slug(code)}`,
+    code,
+    years,
+    ...parseYears(years),
+    bodies: parseBodies(bodies),
+    ...(o.fl ? { facelift: true } : {}),
+    ...(o.alias ? { alias: o.alias } : {}),
+    ...(o.note ? { imageNote: o.note } : {}),
+  };
+}
+
+export const VEHICLE_MAKES: VehicleMake[] = MAKES.map((mk) => {
+  const makeId = slug(mk.name);
+  return {
+    id: makeId,
+    name: mk.name,
+    alias: mk.ru,
+    country: mk.country,
+    models: mk.models.map(([name, o, gens]) => {
+      const id = `${makeId}-${slug(name)}`;
+      return {
+        id,
+        make: mk.name,
+        model: name,
+        alias: [...(o.ru ?? []), ...(o.en ?? [])],
+        generations: gens.map((g) => buildGeneration(id, g)),
+        pop: o.pop ?? 0,
+        popular: (o.pop ?? 0) >= 8,
+      };
+    }),
+  };
+});
+
+export const VEHICLE_MODELS: VehicleModel[] = VEHICLE_MAKES.flatMap((m) => m.models);
+
+const GEN_INDEX = new Map<string, { model: VehicleModel; generation: VehicleGeneration }>();
+for (const m of VEHICLE_MODELS) for (const g of m.generations) GEN_INDEX.set(g.id, { model: m, generation: g });
+
 export function findGeneration(generationId?: string): { model: VehicleModel; generation: VehicleGeneration } | undefined {
-  if (!generationId) return undefined;
-  for (const m of VEHICLE_MODELS) {
-    const gen = m.generations.find((x) => x.id === generationId);
-    if (gen) return { model: m, generation: gen };
+  return generationId ? GEN_INDEX.get(generationId) : undefined;
+}
+
+const norm = (s: string) => s.toLowerCase().replace(/ё/g, 'е').replace(/[^a-z0-9а-я]/g, '');
+
+/**
+ * Названия из старого списка моделей (до библиотеки поколений): модель + кузов.
+ * Нужны, чтобы профили, сохранённые раньше, открывались на правильной модели.
+ */
+const LEGACY_NAMES: Record<string, { model: string; body?: BodyType; variant?: string; generation?: string }> = {
+  'lada|vestasw': { model: 'lada-vesta', body: 'wagon' },
+  'lada|vestaswcross': { model: 'lada-vesta', body: 'wagon', variant: 'cross' },
+  'lada|grantaлифтбек': { model: 'lada-granta', body: 'hatchback' },
+  'kia|ceedsw': { model: 'kia-ceed', body: 'wagon' },
+  'volkswagen|poloлифтбек': { model: 'volkswagen-polo', body: 'hatchback', generation: 'volkswagen-polo-liftback' },
+  'volkswagen|multivan': { model: 'volkswagen-transporter', body: 'minivan' },
+  'skoda|octaviacombi': { model: 'skoda-octavia', body: 'wagon' },
+  'mazda|3хэтчбек': { model: 'mazda-3', body: 'hatchback' },
+  'renault|sanderostepway': { model: 'renault-sandero', body: 'hatchback', variant: 'stepway' },
+  'mercedesbenz|gle': { model: 'mercedes-benz-m-class-gle' },
+  'mercedesbenz|vclass': { model: 'mercedes-benz-v-class-viano' },
+  'chevrolet|niva': { model: 'chevrolet-niva' },
+};
+
+export function findVehicleModel(make: string, modelName: string): VehicleModel | undefined {
+  const mk = norm(make);
+  const md = norm(modelName);
+  const legacy = LEGACY_NAMES[`${mk}|${md}`];
+  if (legacy) return VEHICLE_MODELS.find((m) => m.id === legacy.model);
+  return VEHICLE_MODELS.find((m) => norm(m.make) === mk && (norm(m.model) === md || norm(m.make + m.model) === mk + md));
+}
+
+export interface ResolvedCar {
+  model?: VehicleModel;
+  generation?: VehicleGeneration;
+  body: BodyType;
+  variant?: string;
+}
+
+/**
+ * Профиль → модель и поколение каталога. Поколение определяется только достоверно:
+ * по сохранённому generationId, по коду поколения в поле «годы» или если у модели одно поколение.
+ * Догадок по типу кузова нет — иначе показали бы чужое поколение.
+ */
+export function resolveCar(car: CarProfile): ResolvedCar {
+  const savedId = car.generationId === 'bmw-3-series-g20' && car.body === 'wagon' ? 'bmw-3-series-g21' : car.generationId;
+  const byId = findGeneration(savedId);
+  if (byId) return { model: byId.model, generation: byId.generation, body: car.body, variant: car.bodyVariant };
+  const legacy = LEGACY_NAMES[`${norm(car.make)}|${norm(car.model)}`];
+  const model = findVehicleModel(car.make, car.model);
+  if (!model) return { body: car.body, variant: car.bodyVariant };
+  const body = legacy?.body ?? car.body;
+  const variant = car.bodyVariant ?? legacy?.variant;
+  const fits = (g: VehicleGeneration) => g.bodies.some((b) => b.body === body);
+  let generation = legacy?.generation ? model.generations.find((g) => g.id === legacy.generation) : undefined;
+  if (!generation && car.years) {
+    const years = car.years.toLowerCase();
+    generation = [...model.generations].sort((a, b) => b.code.length - a.code.length)
+      .find((g) => fits(g) && new RegExp(`(^|[^a-z0-9])${g.code.toLowerCase()}([^a-z0-9]|$)`).test(years));
   }
-  return undefined;
+  if (!generation && model.generations.length === 1 && fits(model.generations[0])) generation = model.generations[0];
+  return { model, generation, body, variant };
+}
+
+/** Миграция старого профиля: дописывает поколение, только если оно определено однозначно. */
+export function migrateCarProfile(car: CarProfile | null): CarProfile | null {
+  if (!car) return car;
+  const r = resolveCar(car);
+  if (r.generation?.id && r.generation.id === car.generationId) return car;
+  if (!r.model || !r.generation) return car;
+  const b = r.generation.bodies.find((x) => x.body === r.body && (x.variant ?? undefined) === (r.variant ?? undefined))
+    ?? r.generation.bodies.find((x) => x.body === r.body);
+  if (!b) return car;
+  return {
+    ...car,
+    make: r.model.make,
+    model: r.model.model,
+    body: b.body,
+    ...(b.variant ? { bodyVariant: b.variant } : {}),
+    generationId: r.generation.id,
+    years: (car.generationId ? undefined : car.years) ?? `${r.generation.years} (${r.generation.code})`,
+  };
+}
+
+export function catalogStats() {
+  const gens = VEHICLE_MODELS.flatMap((m) => m.generations);
+  return {
+    makes: VEHICLE_MAKES.length,
+    models: VEHICLE_MODELS.length,
+    generations: gens.length,
+    combos: gens.reduce((n, g) => n + g.bodies.length, 0),
+  };
 }

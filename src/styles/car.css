@@ -404,3 +404,19 @@
 .car-pop .car-image {
   max-width: 132px;
 }
+
+.car-image.photo img {
+  border-radius: 12px;
+  filter: none;
+}
+
+.car-stage-note a {
+  text-decoration: underline;
+}
+
+.car-result-text {
+  flex: 1;
+  text-align: left;
+}
+
+.car-credit { display: block; font-size: 11px; margin-top: 3px; }

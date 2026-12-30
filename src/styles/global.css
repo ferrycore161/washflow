@@ -867,3 +867,14 @@ a {
 .fade-up {
   animation: screen-in 0.45s var(--ease) both;
 }
+
+.analytics-notice {
+  margin: max(14px, env(safe-area-inset-top)) 16px 0;
+  padding: 14px;
+}
+.analytics-notice p { margin: 4px 0 10px; font-size: 13px; }
+.analytics-notice a { text-decoration: underline; }
+.analytics-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.analytics-choices .btn { flex: 1 1 110px; min-height: 44px; }
+.analytics-choices .btn[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); }
+.analytics-policy-link { margin-top: 12px; }

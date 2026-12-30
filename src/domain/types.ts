@@ -120,7 +120,10 @@ export interface OwnedChemical {
   addedAt: number;
 }
 
-export type BodyType = 'hatchback' | 'sedan' | 'wagon' | 'crossover' | 'suv' | 'minivan';
+export type BodyType = 'hatchback' | 'sedan' | 'wagon' | 'crossover' | 'suv' | 'minivan' | 'pickup' | 'coupe' | 'van';
+
+/** Габаритный класс кузова для объёма раствора и расхода: малый, средний, большой. */
+export type BodySize = 'small' | 'medium' | 'large';
 
 export interface CarProfile {
   make: string;

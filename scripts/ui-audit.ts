@@ -41,6 +41,12 @@ const ROUTES: [string, string, Act?][] = [
   ['shop-open', '/#/shop?need=iron,wheels,drying'],
   ['car', '/#/car'],
   ['car-search', '/#/car', async (p) => { await p.getByTestId('car-search').fill('toyota'); }],
+  ['car-bmw-g28', '/#/car', async (p) => {
+    await p.getByTestId('car-search').fill('BMW 320Li');
+    await p.getByRole('button', { name: /BMW 3 Series G28 · Удлинённый седан/ }).click();
+    await p.locator('.car-stage img.in').waitFor();
+  }],
+  ['privacy', '/#/privacy'],
   ['wash', '/#/wash'],
   ['wash-iron', '/#/wash', async (p) => { await p.getByRole('radio', { name: /С Iron/ }).click(); }],
   ['run-prepare', '/#/wash', async (p) => { await p.getByTestId('begin-scenario').click(); await p.getByTestId('next-step').click(); }],
@@ -127,7 +133,7 @@ async function audit(p: Page) {
   });
 }
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ channel: process.env.WASHFLOW_CHROMIUM_CHANNEL });
 let total = 0;
 for (const size of SIZES) {
   const ctx = await browser.newContext({

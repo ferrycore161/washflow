@@ -1,3 +1,4 @@
+import { track } from '../lib/analytics';
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Check, Cloud, LayoutGrid, MoreHorizontal, Pencil, Plus, Search, SprayCan, Star, Trash2, X } from 'lucide-react';
@@ -211,6 +212,7 @@ export function EquipmentForm() {
       productId: type === 'bottle_trigger' && boundProduct ? boundProduct : undefined,
     };
     upsertEquipment(e);
+    if (!existing) track('equipment_added', { type: e.type });
     toast(existing ? 'Сохранено' : 'Оборудование добавлено');
     nav(-1);
   };

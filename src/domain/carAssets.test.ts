@@ -36,7 +36,15 @@ describe('библиотека изображений автомобилей', (
 
   it('у каждого ассета указаны источник и условия использования', () => {
     for (const a of assets) {
-      expect(a.source).toMatch(/Car Image API/);
+      expect(a.source).toMatch(/Car Image API|Wikimedia Commons/);
+      if (a.sourceUrl) {
+        expect(new URL(a.sourceUrl).hostname).toBe('commons.wikimedia.org');
+        expect(new URL(a.licenseUrl!).hostname).toBe('creativecommons.org');
+      }
+      if (a.mask) {
+        expect(existsSync(join('public', a.mask))).toBe(true);
+        expect(a.colors[a.base!]).toBeTruthy();
+      }
       expect(a.license).toBeTruthy();
       expect(a.colors[a.defaultColor]).toBeTruthy();
     }
@@ -48,6 +56,6 @@ describe('библиотека изображений автомобилей', (
     expect(r.kind).toBe('asset');
     expect(r.shownColor).toBe(a.defaultColor);
     expect(r.colorUnavailable).toBe(true);
-    expect(resolveCarImage(M, { generationId: 'hyundai-solaris-hcr', body: 'sedan' }).kind).toBe('fallback');
+    expect(resolveCarImage(M, { generationId: 'hyundai-accent-lc', body: 'sedan' }).kind).toBe('fallback');
   });
 });

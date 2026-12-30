@@ -8,6 +8,8 @@ import { parseCatalogImport } from '../domain/catalogSchema';
 import { fetchRemoteCatalog, supabaseConfigured } from '../lib/supabase';
 import { loadDemoProfile } from '../data/demo';
 import { BODY_LABEL } from '../domain/equipment';
+import { migrateCarProfile } from '../data/vehicleCatalog';
+import { AnalyticsSettings } from '../components/AnalyticsSettings';
 
 function download(name: string, data: unknown) {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -51,7 +53,7 @@ export function Profile() {
       if (data?.app !== 'washflow' || !data.state) throw new Error();
       const s = data.state;
       useStore.setState({
-        car: s.car ?? null,
+        car: migrateCarProfile(s.car ?? null),
         equipment: s.equipment ?? [],
         owned: s.owned ?? [],
         extraProducts: s.extraProducts ?? [],
@@ -183,6 +185,8 @@ export function Profile() {
         </button>
       </section>
 
+      <AnalyticsSettings />
+
       {state.history.length > 0 && (
         <section className="section card">
           <div className="row" style={{ marginBottom: 6 }}>
@@ -199,7 +203,7 @@ export function Profile() {
       )}
 
       <p className="muted" style={{ fontSize: 12.5, marginTop: 22, textAlign: 'center' }}>
-        WASHFLOW 1.0 · работает офлайн после первой загрузки.
+        WASHFLOW {__APP_VERSION__} · работает офлайн после первой загрузки.
         <br />
         Дозировки — только из официальных источников; проверяйте этикетку.
       </p>

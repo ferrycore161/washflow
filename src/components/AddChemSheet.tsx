@@ -1,3 +1,4 @@
+import { track } from '../lib/analytics';
 import { useEffect, useState } from 'react';
 import { Check } from 'lucide-react';
 import { Sheet, SheetHeader, VolumeStepper, toast } from './ui';
@@ -41,6 +42,7 @@ export function AddChemSheet({
       toast('Остаток обновлён');
     } else {
       addOwned(product.id, pkg, rem);
+      track('chemical_added');
       toast(`${product.name} — в «Моей химии»`);
     }
     onClose();

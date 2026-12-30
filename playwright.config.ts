@@ -9,6 +9,7 @@ export default defineConfig({
     baseURL: 'http://localhost:4179',
     ...devices['iPhone 14'],
     browserName: 'chromium',
+    channel: process.env.WASHFLOW_CHROMIUM_CHANNEL,
     locale: 'ru-RU',
     serviceWorkers: 'allow',
   },

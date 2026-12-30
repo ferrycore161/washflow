@@ -157,4 +157,63 @@ test('распылитель на флакон: FastQuartz без разбавл
   await expect(page.getByTestId('step-title')).toHaveText('Нанеси состав');
   await expect(page.getByTestId('dose-consumption')).toHaveText(/≈\d+ мл/);
   await expect(page.locator('.mix-eq')).toContainText('прямо на флакон');
+  const used = Number((await page.getByTestId('dose-consumption').innerText()).match(/\d+/)?.[0]);
+  const remaining = () => page.evaluate(() => {
+    const data = JSON.parse(localStorage.getItem('washflow:v1')!);
+    return data.state.owned.find((p: { productId: string }) => p.productId === 'shine-systems-fastquartz').remainingMl as number;
+  });
+  const before = await remaining();
+  for (let i = 0; i < 30 && (await page.getByTestId('next-step').count()) > 0; i++) {
+    await page.getByTestId('next-step').click();
+  }
+  await page.getByTestId('finish-wash').click();
+  expect(await remaining()).toBe(before - used);
+
+});
+
+test('BMW G20 и G28 сохраняются отдельно, G28 доступен с изображением офлайн', async ({ page, context }) => {
+  await loadDemo(page);
+  await page.getByRole('button', { name: 'Профиль автомобиля' }).click();
+  const search = page.getByTestId('car-search');
+  await search.fill('BMW G20');
+  await page.getByRole('button', { name: 'BMW 3 Series G20 · Седан', exact: true }).click();
+  await expect(page.locator('.car-stage img')).toHaveAttribute('src', /bmw-3-series-g20-sedan/);
+  await expect(page.getByRole('textbox', { name: 'Двигатель (необязательно)' })).toBeEmpty();
+  await page.getByTestId('car-save').click();
+  await expect(page.getByRole('button', { name: 'Профиль автомобиля' })).toContainText('G20');
+
+  await page.getByRole('button', { name: 'Профиль автомобиля' }).click();
+  await search.fill('BMW 320 Li G20');
+  await page.getByRole('button', { name: 'BMW 3 Series G28 · Удлинённый седан' }).click();
+  await expect(page.locator('.car-stage img')).toHaveAttribute('src', /bmw-3-series-g28-sedan/);
+  await page.getByTestId('car-save').click();
+
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Профиль автомобиля' })).toContainText('G28');
+  await expect(page.locator('.car-card img')).toHaveJSProperty('complete', true);
+  expect(await page.locator('.car-card img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+});
+
+test('Метрика требует согласия, считает экран один раз и выключается', async ({ page }) => {
+  await loadDemo(page);
+  await page.getByRole('button', { name: 'Профиль автомобиля' }).click();
+  const events = () => page.evaluate(() => window.__wfAnalytics ?? []);
+  expect(await events()).toEqual([]);
+  await page.getByRole('button', { name: 'Разрешить' }).click();
+  await expect.poll(async () => (await events()).filter((e) => e.type === 'hit').map((e) => e.url?.split('#')[1])).toEqual(['/car']);
+  await page.getByTestId('car-search').fill('BMW Анна Петрова 89261234567');
+  await expect.poll(async () => (await events()).filter((e) => e.name === 'vehicle_search_failed').map((e) => e.params)).toEqual([
+    { make: 'bmw', length: '17+' },
+  ]);
+  expect((await events()).filter((e) => e.type === 'hit')).toHaveLength(1);
+  await page.getByRole('button', { name: 'Назад' }).click();
+  await page.getByRole('button', { name: 'Профиль и настройки' }).click();
+  await page.getByRole('button', { name: 'Отключить' }).click();
+  const count = (await events()).length;
+  await page.getByRole('link', { name: 'Политика конфиденциальности' }).click();
+  await expect(page.getByRole('heading', { name: 'Политика конфиденциальности' })).toBeVisible();
+  expect(await events()).toHaveLength(count);
 });

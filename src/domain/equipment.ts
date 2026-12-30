@@ -1,4 +1,4 @@
-import type { ApplicationMethod, BodyType, EquipmentType, ProductCategory } from './types';
+import type { ApplicationMethod, BodySize, BodyType, EquipmentType, ProductCategory } from './types';
 
 export interface EquipmentMeta {
   label: string;
@@ -133,6 +133,9 @@ export const BODY_LABEL: Record<BodyType, string> = {
   crossover: 'Кроссовер',
   suv: 'Внедорожник',
   minivan: 'Минивэн',
+  pickup: 'Пикап',
+  coupe: 'Купе',
+  van: 'Фургон',
 };
 
 /** Сколько раствора нужно на один проход по кузову распылителем, мл. */
@@ -143,7 +146,17 @@ export const BODY_SOLUTION_NEED: Record<BodyType, number> = {
   crossover: 1300,
   suv: 1500,
   minivan: 1800,
+  pickup: 1500,
+  coupe: 900,
+  van: 2000,
 };
+
+/** small — хэтчбек, седан, купе; large — внедорожник, минивэн, пикап, фургон; остальное — medium. */
+export function bodySize(body: BodyType): BodySize {
+  if (body === 'hatchback' || body === 'sedan' || body === 'coupe') return 'small';
+  if (body === 'suv' || body === 'minivan' || body === 'pickup' || body === 'van') return 'large';
+  return 'medium';
+}
 
 export function defaultFill(type: EquipmentType, volumeMl: number): number {
   const r = EQUIPMENT_META[type].fillRatio;

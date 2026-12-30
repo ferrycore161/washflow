@@ -1,4 +1,36 @@
 {
+ "bmw-3-series-f30-sedan": {
+  "assetId": "bmw-3-series-f30-sedan",
+  "generationId": "bmw-3-series-f30",
+  "body": "sedan",
+  "colors": {
+   "white": "cars/bmw-3-series-f30-sedan/photo.webp"
+  },
+  "defaultColor": "white",
+  "width": 960,
+  "height": 446,
+  "source": "2012 BMW 318d Sport Automatic 2.0.jpg — Vauxford (Wikimedia Commons). Изменены размер и формат.",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:2012_BMW_318d_Sport_Automatic_2.0.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "createdAt": "2026-12-30"
+ },
+ "bmw-3-series-g20-lci-sedan": {
+  "assetId": "bmw-3-series-g20-lci-sedan",
+  "generationId": "bmw-3-series-g20-lci",
+  "body": "sedan",
+  "colors": {
+   "white": "cars/bmw-3-series-g20-lci-sedan/photo.webp"
+  },
+  "defaultColor": "white",
+  "width": 960,
+  "height": 492,
+  "source": "BMW G20 (2022) IMG 7316 (2).jpg — Alexander-93 (Wikimedia Commons). Изменены размер и формат.",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:BMW_G20_%282022%29_IMG_7316_%282%29.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "createdAt": "2026-12-30"
+ },
  "bmw-3-series-g20-sedan": {
   "assetId": "bmw-3-series-g20-sedan",
   "generationId": "bmw-3-series-g20",
@@ -12,6 +44,54 @@
   "source": "Car Image API (carimage.dev), 2020 BMW 3 Series, vehicle veh_be71g4js886rx, front-3-4, paint #3a4045",
   "license": "Car Image API Free plan — personal, non-commercial use",
   "createdAt": "2026-10-25"
+ },
+ "bmw-3-series-g21-wagon": {
+  "assetId": "bmw-3-series-g21-wagon",
+  "generationId": "bmw-3-series-g21",
+  "body": "wagon",
+  "colors": {
+   "silver": "cars/bmw-3-series-g21-wagon/photo.webp"
+  },
+  "defaultColor": "silver",
+  "width": 960,
+  "height": 542,
+  "source": "BMW G21 IMG 0365.jpg — Alexander Migl (Wikimedia Commons). Изменены размер и формат.",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:BMW_G21_IMG_0365.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "createdAt": "2026-12-30"
+ },
+ "bmw-3-series-g28-lci-sedan": {
+  "assetId": "bmw-3-series-g28-lci-sedan",
+  "generationId": "bmw-3-series-g28-lci",
+  "body": "sedan",
+  "colors": {
+   "white": "cars/bmw-3-series-g28-lci-sedan/photo.webp"
+  },
+  "defaultColor": "white",
+  "width": 960,
+  "height": 540,
+  "source": "2023 BMW 3-Series Gran Sedan 320Li M Sport.jpg — Chanokchon (Wikimedia Commons). Изменены размер и формат.",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:2023_BMW_3-Series_Gran_Sedan_320Li_M_Sport.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "createdAt": "2026-12-30"
+ },
+ "bmw-3-series-g28-sedan": {
+  "assetId": "bmw-3-series-g28-sedan",
+  "generationId": "bmw-3-series-g28",
+  "body": "sedan",
+  "colors": {
+   "white": "cars/bmw-3-series-g28-sedan/photo.webp"
+  },
+  "defaultColor": "white",
+  "width": 960,
+  "height": 613,
+  "source": "2021 BMW 3-Series Gran Sedan 320Li Luxury.jpg — Chanokchon (Wikimedia Commons). Изменены размер и формат.",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:2021_BMW_3-Series_Gran_Sedan_320Li_Luxury.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "createdAt": "2026-12-30"
  },
  "bmw-5-series-g30-sedan": {
   "assetId": "bmw-5-series-g30-sedan",
@@ -27,6 +107,102 @@
   "license": "Car Image API Free plan — personal, non-commercial use",
   "createdAt": "2026-10-25"
  },
+ "bmw-x5-g05-suv": {
+  "assetId": "bmw-x5-g05-suv",
+  "generationId": "bmw-x5-g05",
+  "body": "suv",
+  "colors": {
+   "white": "cars/bmw-x5-g05-suv/photo.webp"
+  },
+  "defaultColor": "white",
+  "width": 960,
+  "height": 532,
+  "source": "BMW G05 45e IMG 3714.jpg — Alexander Migl (Wikimedia Commons). Изменены размер и формат.",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:BMW_G05_45e_IMG_3714.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "createdAt": "2026-12-30"
+ },
+ "ford-focus-iii-hatchback": {
+  "assetId": "ford-focus-iii-hatchback",
+  "generationId": "ford-focus-iii",
+  "body": "hatchback",
+  "colors": {
+   "white": "cars/ford-focus-iii-hatchback/photo.webp"
+  },
+  "defaultColor": "white",
+  "width": 960,
+  "height": 536,
+  "source": "Ford Focus Trend (III) – Frontansicht, 17. September 2011, Ratingen.jpg — M 93 (Wikimedia Commons). Изменены размер и формат.",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ford_Focus_Trend_(III)_%E2%80%93_Frontansicht,_17._September_2011,_Ratingen.jpg",
+  "license": "CC BY-SA 3.0 de",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+  "createdAt": "2026-12-30"
+ },
+ "geely-coolray-sx11-crossover": {
+  "assetId": "geely-coolray-sx11-crossover",
+  "generationId": "geely-coolray-sx11",
+  "body": "crossover",
+  "colors": {
+   "red": "cars/geely-coolray-sx11-crossover/photo.webp"
+  },
+  "defaultColor": "red",
+  "width": 960,
+  "height": 585,
+  "source": "2018 Geely Binyue.jpg — User 3204 (Wikimedia Commons). Изменены размер и формат.",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:2018_Geely_Binyue.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "createdAt": "2026-12-30"
+ },
+ "geely-monjaro-kx11-crossover": {
+  "assetId": "geely-monjaro-kx11-crossover",
+  "generationId": "geely-monjaro-kx11",
+  "body": "crossover",
+  "colors": {
+   "silver": "cars/geely-monjaro-kx11-crossover/photo.webp"
+  },
+  "defaultColor": "silver",
+  "width": 960,
+  "height": 539,
+  "source": "Geely Monjaro (cropped).jpg — Milhouse35 (Wikimedia Commons). Изменены размер и формат.",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Geely_Monjaro_(cropped).jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "createdAt": "2026-12-30"
+ },
+ "haval-dargo-i-crossover": {
+  "assetId": "haval-dargo-i-crossover",
+  "generationId": "haval-dargo-i",
+  "body": "crossover",
+  "colors": {
+   "orange": "cars/haval-dargo-i-crossover/photo.webp"
+  },
+  "defaultColor": "orange",
+  "width": 889,
+  "height": 640,
+  "source": "Haval Dargo 2022.jpg — Milhouse35 (Wikimedia Commons). Изменены размер и формат.",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Haval_Dargo_2022.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "createdAt": "2026-12-30"
+ },
+ "haval-f7-i-crossover": {
+  "assetId": "haval-f7-i-crossover",
+  "generationId": "haval-f7-i",
+  "body": "crossover",
+  "colors": {
+   "silver": "cars/haval-f7-i-crossover/photo.webp"
+  },
+  "defaultColor": "silver",
+  "width": 908,
+  "height": 640,
+  "source": "2019 Haval F7 (front).jpg — User3204 (Wikimedia Commons). Изменены размер и формат.",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:2019_Haval_F7_(front).jpg",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "createdAt": "2026-12-30"
+ },
  "haval-jolion-i-crossover": {
   "assetId": "haval-jolion-i-crossover",
   "generationId": "haval-jolion-i",
@@ -41,6 +217,22 @@
   "license": "Car Image API Free plan — personal, non-commercial use",
   "createdAt": "2026-10-25"
  },
+ "hyundai-creta-gs-crossover": {
+  "assetId": "hyundai-creta-gs-crossover",
+  "generationId": "hyundai-creta-gs",
+  "body": "crossover",
+  "colors": {
+   "white": "cars/hyundai-creta-gs-crossover/photo.webp"
+  },
+  "defaultColor": "white",
+  "width": 960,
+  "height": 639,
+  "source": "Hyundai Creta.jpg — Milhouse35 (Wikimedia Commons). Изменены размер и формат.",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hyundai_Creta.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "createdAt": "2026-12-30"
+ },
  "hyundai-elantra-cn7-sedan": {
   "assetId": "hyundai-elantra-cn7-sedan",
   "generationId": "hyundai-elantra-cn7",
@@ -54,6 +246,22 @@
   "source": "Car Image API (carimage.dev), 2021 Hyundai Elantra, vehicle veh_ahm9z585m7ffz, front-3-4, paint #3a4045",
   "license": "Car Image API Free plan — personal, non-commercial use",
   "createdAt": "2026-10-25"
+ },
+ "hyundai-solaris-hcr-sedan": {
+  "assetId": "hyundai-solaris-hcr-sedan",
+  "generationId": "hyundai-solaris-hcr",
+  "body": "sedan",
+  "colors": {
+   "blue": "cars/hyundai-solaris-hcr-sedan/photo.webp"
+  },
+  "defaultColor": "blue",
+  "width": 960,
+  "height": 540,
+  "source": "Milhouse35 (Wikimedia Commons). Изменены размер и формат.",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hyundai_Solaris_%28HC%29_%28cropped%29.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "createdAt": "2026-12-30"
  },
  "hyundai-sonata-dn8-sedan": {
   "assetId": "hyundai-sonata-dn8-sedan",
@@ -82,6 +290,22 @@
   "source": "Car Image API (carimage.dev), 2022 Hyundai Tucson, vehicle veh_3kxpaajmrk5ys, front-3-4, paint #3a4045",
   "license": "Car Image API Free plan — personal, non-commercial use",
   "createdAt": "2026-10-25"
+ },
+ "jaecoo-j7-i-crossover": {
+  "assetId": "jaecoo-j7-i-crossover",
+  "generationId": "jaecoo-j7-i",
+  "body": "crossover",
+  "colors": {
+   "blue": "cars/jaecoo-j7-i-crossover/photo.webp"
+  },
+  "defaultColor": "blue",
+  "width": 960,
+  "height": 572,
+  "source": "2025 Jaecoo J7 1.5T DCT Limited Edition Top light blue front.jpg — Throwawayacc222 (Wikimedia Commons). Изменены размер и формат.",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:2025_Jaecoo_J7_1.5T_DCT_Limited_Edition_Top_light_blue_front.jpg",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "createdAt": "2026-12-30"
  },
  "kia-ceed-cd-hatchback": {
   "assetId": "kia-ceed-cd-hatchback",
@@ -169,6 +393,38 @@
   "createdAt": "2026-10-25",
   "mirrored": true
  },
+ "lada-largus-fl-wagon": {
+  "assetId": "lada-largus-fl-wagon",
+  "generationId": "lada-largus-fl",
+  "body": "wagon",
+  "colors": {
+   "gray": "cars/lada-largus-fl-wagon/photo.webp"
+  },
+  "defaultColor": "gray",
+  "width": 960,
+  "height": 575,
+  "source": "2021 Lada Largus КS045L front.jpg — Throwawayacc222 (Wikimedia Commons). Изменены размер и формат.",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:2021_Lada_Largus_%D0%9AS045L_front.jpg",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "createdAt": "2026-12-30"
+ },
+ "lada-largus-i-wagon": {
+  "assetId": "lada-largus-i-wagon",
+  "generationId": "lada-largus-i",
+  "body": "wagon",
+  "colors": {
+   "silver": "cars/lada-largus-i-wagon/photo.webp"
+  },
+  "defaultColor": "silver",
+  "width": 960,
+  "height": 584,
+  "source": "2013 Lada Largus КS0У5L silver front.jpg — Throwawayacc222 (Wikimedia Commons). Изменены размер и формат.",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:2013_Lada_Largus_%D0%9AS0%D0%A35L_silver_front.jpg",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "createdAt": "2026-12-30"
+ },
  "lada-niva-legend-2021-suv-3d": {
   "assetId": "lada-niva-legend-2021-suv-3d",
   "generationId": "lada-niva-legend-2021",
@@ -198,6 +454,22 @@
   "license": "Car Image API Free plan — personal, non-commercial use",
   "createdAt": "2026-10-25"
  },
+ "lada-xray-i-hatchback": {
+  "assetId": "lada-xray-i-hatchback",
+  "generationId": "lada-xray-i",
+  "body": "hatchback",
+  "colors": {
+   "red": "cars/lada-xray-i-hatchback/photo.webp"
+  },
+  "defaultColor": "red",
+  "width": 960,
+  "height": 619,
+  "source": "2017 Lada XRAY GAB110 (XTA) red front.jpg — Throwawayacc222 (Wikimedia Commons). Изменены размер и формат.",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:2017_Lada_XRAY_GAB110_(XTA)_red_front.jpg",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "createdAt": "2026-12-30"
+ },
  "mazda-3-bm-sedan": {
   "assetId": "mazda-3-bm-sedan",
   "generationId": "mazda-3-bm",
@@ -214,6 +486,8 @@
  },
  "mazda-6-gj-sedan": {
   "assetId": "mazda-6-gj-sedan",
+  "base": "graphite",
+  "mask": "cars/mazda-6-gj-sedan/mask.webp",
   "generationId": "mazda-6-gj",
   "body": "sedan",
   "colors": {
@@ -260,6 +534,86 @@
   "createdAt": "2026-10-25",
   "mirrored": true
  },
+ "mitsubishi-outlander-iii-crossover": {
+  "assetId": "mitsubishi-outlander-iii-crossover",
+  "generationId": "mitsubishi-outlander-iii",
+  "body": "crossover",
+  "colors": {
+   "silver": "cars/mitsubishi-outlander-iii-crossover/photo.webp"
+  },
+  "defaultColor": "silver",
+  "width": 960,
+  "height": 505,
+  "source": "2014 Mitsubishi Outlander (ZJ MY14) LS 2WD wagon (2016-07-07) 01.jpg — EurovisionNim (Wikimedia Commons). Изменены размер и формат.",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:2014_Mitsubishi_Outlander_(ZJ_MY14)_LS_2WD_wagon_(2016-07-07)_01.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "createdAt": "2026-12-30"
+ },
+ "mitsubishi-outlander-iii-fl-crossover": {
+  "assetId": "mitsubishi-outlander-iii-fl-crossover",
+  "generationId": "mitsubishi-outlander-iii-fl",
+  "body": "crossover",
+  "colors": {
+   "white": "cars/mitsubishi-outlander-iii-fl-crossover/photo.webp"
+  },
+  "defaultColor": "white",
+  "width": 960,
+  "height": 541,
+  "source": "2018 Mitsubishi Outlander (ZL) ES 4WD wagon (2018-08-20) 01.jpg — EurovisionNim (Wikimedia Commons). Изменены размер и формат.",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:2018_Mitsubishi_Outlander_(ZL)_ES_4WD_wagon_(2018-08-20)_01.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "createdAt": "2026-12-30"
+ },
+ "nissan-qashqai-j11-crossover": {
+  "assetId": "nissan-qashqai-j11-crossover",
+  "generationId": "nissan-qashqai-j11",
+  "body": "crossover",
+  "colors": {
+   "white": "cars/nissan-qashqai-j11-crossover/photo.webp"
+  },
+  "defaultColor": "white",
+  "width": 960,
+  "height": 523,
+  "source": "2015 Nissan Qashqai Acenta dCi - 1461cc 1.5 (110PS) Diesel - White - 04-2024, Front.jpg — Harvey Bold (Wikimedia Commons). Изменены размер и формат.",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:2015_Nissan_Qashqai_Acenta_dCi_-_1461cc_1.5_(110PS)_Diesel_-_White_-_04-2024,_Front.jpg",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "createdAt": "2026-12-30"
+ },
+ "omoda-c5-i-crossover": {
+  "assetId": "omoda-c5-i-crossover",
+  "generationId": "omoda-c5-i",
+  "body": "crossover",
+  "colors": {
+   "gray": "cars/omoda-c5-i-crossover/photo.webp"
+  },
+  "defaultColor": "gray",
+  "width": 960,
+  "height": 576,
+  "source": "2023 Omoda C5 front view.png — Autosdeprimera (Wikimedia Commons). Изменены размер и формат.",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:2023_Omoda_C5_front_view.png",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+  "createdAt": "2026-12-30"
+ },
+ "renault-duster-ii-crossover": {
+  "assetId": "renault-duster-ii-crossover",
+  "generationId": "renault-duster-ii",
+  "body": "crossover",
+  "colors": {
+   "gray": "cars/renault-duster-ii-crossover/photo.webp"
+  },
+  "defaultColor": "gray",
+  "width": 960,
+  "height": 603,
+  "source": "Renault Duster 2020 (Russia) (cropped).jpg — Milhouse35 (Wikimedia Commons). Изменены размер и формат.",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Renault_Duster_2020_(Russia)_(cropped).jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "createdAt": "2026-12-30"
+ },
  "skoda-kodiaq-i-crossover": {
   "assetId": "skoda-kodiaq-i-crossover",
   "generationId": "skoda-kodiaq-i",
@@ -302,6 +656,22 @@
   "license": "Car Image API Free plan — personal, non-commercial use",
   "createdAt": "2026-10-25"
  },
+ "tank-300-i-suv": {
+  "assetId": "tank-300-i-suv",
+  "generationId": "tank-300-i",
+  "body": "suv",
+  "colors": {
+   "green": "cars/tank-300-i-suv/photo.webp"
+  },
+  "defaultColor": "green",
+  "width": 853,
+  "height": 640,
+  "source": "TANK 300 IMG006.jpg — Anonymousfox36 (Wikimedia Commons). Изменены размер и формат.",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:TANK_300_IMG006.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "createdAt": "2026-12-30"
+ },
  "toyota-camry-xv70-sedan": {
   "assetId": "toyota-camry-xv70-sedan",
   "generationId": "toyota-camry-xv70",
@@ -315,6 +685,22 @@
   "source": "Car Image API (carimage.dev), 2020 Toyota Camry, vehicle veh_b0z1r4mkxbnxb, front-3-4, paint #3a4045",
   "license": "Car Image API Free plan — personal, non-commercial use",
   "createdAt": "2026-10-25"
+ },
+ "toyota-camry-xv80-sedan": {
+  "assetId": "toyota-camry-xv80-sedan",
+  "generationId": "toyota-camry-xv80",
+  "body": "sedan",
+  "colors": {
+   "white": "cars/toyota-camry-xv80-sedan/photo.webp"
+  },
+  "defaultColor": "white",
+  "width": 960,
+  "height": 407,
+  "source": "TOYOTA CAMRY (XV80) China (22).jpg — Dinkun Chen (Wikimedia Commons). Изменены размер и формат.",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:TOYOTA_CAMRY_(XV80)_China_(22).jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "createdAt": "2026-12-30"
  },
  "toyota-corolla-e210-sedan": {
   "assetId": "toyota-corolla-e210-sedan",
@@ -344,6 +730,22 @@
   "license": "Car Image API Free plan — personal, non-commercial use",
   "createdAt": "2026-10-25"
  },
+ "toyota-land-cruiser-300-suv": {
+  "assetId": "toyota-land-cruiser-300-suv",
+  "generationId": "toyota-land-cruiser-300",
+  "body": "suv",
+  "colors": {
+   "white": "cars/toyota-land-cruiser-300-suv/photo.webp"
+  },
+  "defaultColor": "white",
+  "width": 960,
+  "height": 521,
+  "source": "2024 Toyota Land Cruiser J300 VX front.jpg — LuvsMG481 (Wikimedia Commons). Изменены размер и формат.",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:2024_Toyota_Land_Cruiser_J300_VX_front.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "createdAt": "2026-12-30"
+ },
  "toyota-rav4-xa50-crossover": {
   "assetId": "toyota-rav4-xa50-crossover",
   "generationId": "toyota-rav4-xa50",
@@ -357,6 +759,54 @@
   "source": "Car Image API (carimage.dev), 2021 Toyota RAV4, vehicle veh_ct2pthtmvjssw, front-3-4, paint #3a4045",
   "license": "Car Image API Free plan — personal, non-commercial use",
   "createdAt": "2026-10-25"
+ },
+ "volkswagen-golf-mk7-hatchback": {
+  "assetId": "volkswagen-golf-mk7-hatchback",
+  "generationId": "volkswagen-golf-mk7",
+  "body": "hatchback",
+  "colors": {
+   "gray": "cars/volkswagen-golf-mk7-hatchback/photo.webp"
+  },
+  "defaultColor": "gray",
+  "width": 960,
+  "height": 493,
+  "source": "2013 Volkswagen Golf SE BlueMotion Technology 1.4 Front.jpg — Vauxford (Wikimedia Commons). Изменены размер и формат.",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:2013_Volkswagen_Golf_SE_BlueMotion_Technology_1.4_Front.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "createdAt": "2026-12-30"
+ },
+ "volkswagen-passat-b8-sedan": {
+  "assetId": "volkswagen-passat-b8-sedan",
+  "generationId": "volkswagen-passat-b8",
+  "body": "sedan",
+  "colors": {
+   "white": "cars/volkswagen-passat-b8-sedan/photo.webp"
+  },
+  "defaultColor": "white",
+  "width": 960,
+  "height": 452,
+  "source": "2017 Volkswagen Passat SE Business TDi BM 2.0.jpg — Vauxford (Wikimedia Commons). Изменены размер и формат.",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:2017_Volkswagen_Passat_SE_Business_TDi_BM_2.0.jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "createdAt": "2026-12-30"
+ },
+ "volkswagen-polo-liftback-hatchback": {
+  "assetId": "volkswagen-polo-liftback-hatchback",
+  "generationId": "volkswagen-polo-liftback",
+  "body": "hatchback",
+  "colors": {
+   "brown": "cars/volkswagen-polo-liftback-hatchback/photo.webp"
+  },
+  "defaultColor": "brown",
+  "width": 866,
+  "height": 640,
+  "source": "Autolife (Wikimedia Commons). Изменены размер и формат.",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:Volkswagen_Polo_sedan_2020_%28Russia%2C_front_view_1%29.png",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+  "createdAt": "2026-12-30"
  },
  "volkswagen-tiguan-ii-crossover": {
   "assetId": "volkswagen-tiguan-ii-crossover",

@@ -137,15 +137,15 @@ function wordScore(q: string, words: string[]): number {
   let best = 0;
   for (const w of words) {
     if (w === q) return 3;
-    if (w.startsWith(q)) best = Math.max(best, 2);
-    else if (q.length >= 3 && w.includes(q)) best = Math.max(best, 1);
+    if (best < 2 && w.startsWith(q)) best = 2;
+    else if (best === 0 && q.length >= 3 && w.includes(q)) best = 1;
   }
   return best;
 }
 
-function matchGen(e: ModelEntry, token: string): VehicleGeneration | undefined {
+function matchGen(e: ModelEntry, token: string, modelScore = wordScore(token, e.modelWords)): VehicleGeneration | undefined {
   // слово, которое и так часть названия модели, поколение не выбирает («рио» ≠ «рио 4»)
-  if (wordScore(token, e.modelWords) >= 2) return undefined;
+  if (modelScore >= 2) return undefined;
   for (const { gen, words } of e.gens) if (words.includes(token)) return gen;
   if (token.length >= 3) for (const { gen, words } of e.gens) if (words.some((w) => w.length > 2 && w.startsWith(token))) return gen;
   return undefined;
@@ -154,10 +154,14 @@ function matchGen(e: ModelEntry, token: string): VehicleGeneration | undefined {
 function matchBody(e: ModelEntry, token: string, gen?: VehicleGeneration): VehicleBody | undefined {
   if (token.length < 2) return undefined;
   // вариант («кросс») важнее общего типа: «веста кросс» — именно Cross
-  const hits = e.bodies.filter((b) => b.words.some((w) => w === token || (token.length >= 4 && w.startsWith(token))));
-  const inGen = gen ? hits.filter((h) => gen.bodies.some((b) => b.body === h.body.body && b.variant === h.body.variant)) : hits;
-  const list = inGen;
-  return (list.find((h) => h.body.variant) ?? list[0])?.body;
+  let first: VehicleBody | undefined;
+  for (const { body, words } of e.bodies) {
+    if (!words.some((w) => w === token || (token.length >= 4 && w.startsWith(token)))) continue;
+    if (gen && !gen.bodies.some((b) => b.body === body.body && b.variant === body.variant)) continue;
+    if (body.variant) return body;
+    first ??= body;
+  }
+  return first;
 }
 
 function scoreEntry(
@@ -178,16 +182,20 @@ function scoreEntry(
     let modelHit = false;
     let makeHit = false;
     for (const t of tokens) {
-      const sMake = wordScore(t, e.makeWords);
       const sModel = wordScore(t, e.modelWords);
-      const gen = matchGen(e, t);
       if (sModel >= 2 || (sModel === 1 && t.length >= 4)) {
         sum += sModel * 12;
         modelHit = true;
-      } else if (sMake >= 2) {
+        continue;
+      }
+      const sMake = wordScore(t, e.makeWords);
+      if (sMake >= 2) {
         sum += sMake * 6;
         makeHit = true;
-      } else if (gen) {
+        continue;
+      }
+      const gen = matchGen(e, t, sModel);
+      if (gen) {
         generation = gen;
         sum += 22;
       } else if (matchBody(e, t)) {
@@ -225,15 +233,17 @@ export function searchVehicles(query: string, limit = 30): VehicleHit[] {
   // «G20» в запросах 320Li часто обозначает семейство 3 Series. Индекс седана Li — G28.
   if (/\b3(?:20|25|30)li\b/.test(q)) q = q.replace(/(?:^|\s)[gг]20(?=\s|$)/g, '').trim();
   if (!q) return [];
-  const variants = [q, swapLayout(q)];
   const best = new Map<string, VehicleHit>();
-  for (const v of variants) {
-    const tokens = v.split(' ').filter(Boolean);
-    const variantsOfTokens = [tokens.map(squash), tokens.map((t) => squash(translit(t)))];
-    const wholes = [squash(v), squash(translit(v))];
+  for (const v of new Set([q, swapLayout(q)])) {
+    const transliterated = translit(v);
+    // В латинице и транслитерации могут получиться одинаковые запросы.
+    const candidates = [...new Set([v, transliterated])].map((form) => ({
+      tokens: form.split(' ').filter(Boolean).map(squash),
+      whole: squash(form),
+    }));
     for (const e of index()) {
-      for (let i = 0; i < 2; i++) {
-        const r = scoreEntry(e, variantsOfTokens[i], wholes[i]);
+      for (const { tokens, whole } of candidates) {
+        const r = scoreEntry(e, tokens, whole);
         if (!r) continue;
         const prev = best.get(e.model.id);
         const score = r.score - (v === q ? 0 : 5);

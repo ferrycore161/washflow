@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import manifest from '../data/carAssets.json';
 import { VEHICLE_MODELS } from '../data/vehicleCatalog';
-import { assetIdFor, resolveCarImage, type CarAssetManifest } from './vehicles';
+import { CAR_COLORS, assetIdFor, resolveCarImage, type CarAssetManifest } from './vehicles';
 
 const M = manifest as unknown as CarAssetManifest;
 const assets = Object.values(M);
@@ -50,16 +50,24 @@ describe('библиотека изображений автомобилей', (
     }
   });
 
-  it('у G20 и G28 есть отдельные изображения M Sport до и после рестайлинга', () => {
+  it('у четырёх BMW M Sport работает вся палитра окраски', () => {
     for (const code of ['g20', 'g20-lci', 'g28', 'g28-lci']) {
       const asset = M['bmw-3-series-' + code + '-sedan'];
       expect(asset).toMatchObject({ trimLabel: 'M Sport', imageKind: 'render', defaultColor: 'graphite' });
       expect(asset.colors.graphite).toMatch(/m-sport-graphite\.webp$/);
+      expect(asset.mask).toBe(`cars/${asset.assetId}/paint-mask.webp`);
+      expect(asset.base).toBe('graphite');
+      for (const { key } of CAR_COLORS) {
+        const image = resolveCarImage(M, { generationId: asset.generationId, body: 'sedan', color: key });
+        expect(image).toMatchObject({ kind: 'asset', src: asset.colors.graphite, shownColor: key });
+        expect(image.colorUnavailable).not.toBe(true);
+        expect(image.recolor).toBe(key === 'graphite' ? undefined : key);
+      }
     }
   });
 
   it('цвет, которого нет, показывается в цвете по умолчанию с пометкой; без ассета — fallback', () => {
-    const a = assets[0];
+    const a = assets.find((asset) => !asset.mask && !asset.colors.orange)!;
     const r = resolveCarImage(M, { generationId: a.generationId, body: a.body, variant: a.variant, color: 'orange' });
     expect(r.kind).toBe('asset');
     expect(r.shownColor).toBe(a.defaultColor);

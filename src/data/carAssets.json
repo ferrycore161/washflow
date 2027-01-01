@@ -31,7 +31,9 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
   "createdAt": "2026-12-30",
   "imageKind": "render",
-  "trimLabel": "M Sport"
+  "trimLabel": "M Sport",
+  "base": "graphite",
+  "mask": "cars/bmw-3-series-g20-lci-sedan/paint-mask.webp"
  },
  "bmw-3-series-g20-sedan": {
   "assetId": "bmw-3-series-g20-sedan",
@@ -49,7 +51,9 @@
   "imageKind": "render",
   "trimLabel": "M Sport",
   "sourceUrl": "https://commons.wikimedia.org/wiki/File:2019_BMW_330i_M_Sport_2.0_Front.jpg",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "base": "graphite",
+  "mask": "cars/bmw-3-series-g20-sedan/paint-mask.webp"
  },
  "bmw-3-series-g21-wagon": {
   "assetId": "bmw-3-series-g21-wagon",
@@ -83,7 +87,9 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
   "createdAt": "2026-12-30",
   "imageKind": "render",
-  "trimLabel": "M Sport"
+  "trimLabel": "M Sport",
+  "base": "graphite",
+  "mask": "cars/bmw-3-series-g28-lci-sedan/paint-mask.webp"
  },
  "bmw-3-series-g28-sedan": {
   "assetId": "bmw-3-series-g28-sedan",
@@ -101,7 +107,9 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
   "createdAt": "2026-12-30",
   "imageKind": "render",
-  "trimLabel": "M Sport"
+  "trimLabel": "M Sport",
+  "base": "graphite",
+  "mask": "cars/bmw-3-series-g28-sedan/paint-mask.webp"
  },
  "bmw-5-series-g30-sedan": {
   "assetId": "bmw-5-series-g30-sedan",

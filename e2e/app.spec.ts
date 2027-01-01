@@ -171,18 +171,47 @@ test('распылитель на флакон: FastQuartz без разбавл
 
 });
 
-test('BMW G20 и G28 сохраняются отдельно, G28 доступен с изображением офлайн', async ({ page, context }) => {
+test('четыре BMW меняют цвет кузова и сохраняют его офлайн', async ({ page, context }) => {
   await loadDemo(page);
   await page.getByRole('button', { name: 'Профиль автомобиля' }).click();
   const search = page.getByTestId('car-search');
+  const preview = page.locator('.car-stage img');
+
+  const samplePaint = () => preview.evaluate((img: HTMLImageElement) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = img.naturalWidth;
+    canvas.height = img.naturalHeight;
+    const ctx = canvas.getContext('2d')!;
+    ctx.drawImage(img, 0, 0);
+    return [[330, 275], [448, 174], [235, 337], [481, 420]].map(([x, y]) =>
+      Array.from(ctx.getImageData(x, y, 1, 1).data.slice(0, 3)),
+    );
+  });
+
+  async function checkPaint(generation: string) {
+    await page.getByRole('radio', { name: 'Графит' }).click();
+    await expect(preview).toHaveAttribute('src', new RegExp(generation + '-sedan/m-sport-graphite'));
+    await expect(preview).toHaveClass('in');
+    const [, ...baseDetails] = await samplePaint();
+
+    await page.getByRole('radio', { name: 'Красный' }).click();
+    await expect(preview).toHaveAttribute('src', /^data:image\//);
+    await expect(preview).toHaveClass('in');
+    const [paint, ...details] = await samplePaint();
+    expect(paint[0] - paint[1]).toBeGreaterThan(35);
+    details.forEach((detail, i) => detail.forEach((value, channel) =>
+      expect(Math.abs(value - baseDetails[i][channel])).toBeLessThan(15),
+    ));
+  }
+
   for (const [query, result, generation] of [
     ['BMW G20 рест M Sport', 'BMW 3 Series G20 LCI · Седан', 'g20-lci'],
     ['BMW G20 M Sport дорест', 'BMW 3 Series G20 · Седан', 'g20'],
   ]) {
     await search.fill(query);
     await page.getByRole('button', { name: result, exact: true }).click();
-    await expect(page.locator('.car-stage img')).toHaveAttribute('src', new RegExp(generation + '-sedan/m-sport-graphite'));
     await expect(page.locator('.car-stage-meta')).toContainText('M Sport');
+    await checkPaint(generation);
   }
   await expect(page.getByRole('textbox', { name: 'Двигатель (необязательно)' })).toBeEmpty();
   await page.getByTestId('car-save').click();
@@ -195,8 +224,8 @@ test('BMW G20 и G28 сохраняются отдельно, G28 доступе
   ]) {
     await search.fill(query);
     await page.getByRole('button', { name: result, exact: true }).click();
-    await expect(page.locator('.car-stage img')).toHaveAttribute('src', new RegExp(generation + '-sedan/m-sport-graphite'));
     await expect(page.locator('.car-stage-meta')).toContainText('M Sport');
+    await checkPaint(generation);
   }
   await page.getByTestId('car-save').click();
 
@@ -205,8 +234,9 @@ test('BMW G20 и G28 сохраняются отдельно, G28 доступе
   await context.setOffline(true);
   await page.reload();
   await expect(page.getByRole('button', { name: 'Профиль автомобиля' })).toContainText('G28');
-  await expect(page.locator('.car-card img')).toHaveJSProperty('complete', true);
-  expect(await page.locator('.car-card img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.getByRole('button', { name: 'Профиль автомобиля' })).toContainText('Красный');
+  await expect(page.locator('.car-card img')).toHaveAttribute('src', /^data:image\//);
+  await expect(page.locator('.car-card img')).toHaveClass('in');
 });
 
 test('Метрика требует согласия, считает экран один раз и выключается', async ({ page }) => {

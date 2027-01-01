@@ -50,6 +50,14 @@ describe('библиотека изображений автомобилей', (
     }
   });
 
+  it('у G20 и G28 есть отдельные изображения M Sport до и после рестайлинга', () => {
+    for (const code of ['g20', 'g20-lci', 'g28', 'g28-lci']) {
+      const asset = M['bmw-3-series-' + code + '-sedan'];
+      expect(asset).toMatchObject({ trimLabel: 'M Sport', imageKind: 'render', defaultColor: 'graphite' });
+      expect(asset.colors.graphite).toMatch(/m-sport-graphite\.webp$/);
+    }
+  });
+
   it('цвет, которого нет, показывается в цвете по умолчанию с пометкой; без ассета — fallback', () => {
     const a = assets[0];
     const r = resolveCarImage(M, { generationId: a.generationId, body: a.body, variant: a.variant, color: 'orange' });

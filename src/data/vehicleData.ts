@@ -871,7 +871,7 @@ export const MAKES: MakeDef[] = [
       ]],
       ['3 Series', { ru: ['3 серии', 'тройка', '3er', '316', '318', '320', '325', '328', '330', 'бмв 3'], pop: 8 }, [
         ['G20', '2018–2022', 'sedan', { alias: ['г20', '320i'] }],
-        ['G20 LCI', '2022–', 'sedan', { fl: true, alias: ['г20 lci'] }],
+        ['G20 LCI', '2022–', 'sedan', { fl: true, alias: ['г20 lci', '320i lci'] }],
         ['G21', '2019–', 'wagon:Универсал_Touring', { alias: ['г21'] }],
         ['G28', '2019–2022', 'sedan:Удлинённый_седан', { alias: ['г28', '320li', '325li', '330li'] }],
         ['G28 LCI', '2022–', 'sedan:Удлинённый_седан', { fl: true, alias: ['г28 lci', '320li lci', '325li lci', '330li lci'] }],

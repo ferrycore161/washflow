@@ -135,7 +135,7 @@ export function CarScreen() {
         <div className="car-stage-meta">
           <div className="h2 car-stage-title" data-testid="car-title">{title}</div>
           <div className="muted" style={{ fontSize: 14, marginTop: 4 }}>
-            {[generation && !manual ? `${generation.code} · ${generation.years}` : null, bodyLabel, colorName].filter(Boolean).join(' · ')}
+            {[generation && !manual ? `${generation.code} · ${generation.years}` : null, bodyLabel, asset?.trimLabel, colorName].filter(Boolean).join(' · ')}
           </div>
           {!asset && (vehicle || manual) && (
             <div className="car-stage-note">
@@ -148,7 +148,7 @@ export function CarScreen() {
           )}
           {asset?.sourceUrl && (
             <p className="car-stage-note">
-              <a className="src-link" href={asset.sourceUrl} target="_blank" rel="noreferrer" title={asset.source}>Фото и автор</a>
+              <a className="src-link" href={asset.sourceUrl} target="_blank" rel="noreferrer" title={asset.source}>{asset.imageKind === 'render' ? 'Референс' : 'Фото и автор'}</a>
               {' · '}
               <a href={asset.licenseUrl} target="_blank" rel="noreferrer">{asset.license}</a>
               <span className="car-credit">{asset.source}</span>
@@ -165,7 +165,8 @@ export function CarScreen() {
               <div className="chips" style={{ margin: 0, padding: 0, flexWrap: 'wrap' }}>
                 {vehicle.generations.map((g) => (
                   <button key={g.id} className="chip" aria-pressed={g.id === generationId} onClick={() => pickGeneration(g.id)}>
-                    {g.code} <span className="muted" style={{ fontWeight: 500 }}>{g.years}</span>
+                    {g.code}{/^bmw-3-series-g2[08](-lci)?$/.test(g.id) && (g.facelift ? ' · Рестайлинг' : ' · Дорестайлинг')}{' '}
+                    <span className="muted" style={{ fontWeight: 500 }}>{g.years}</span>
                   </button>
                 ))}
               </div>

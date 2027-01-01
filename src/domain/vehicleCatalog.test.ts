@@ -228,6 +228,10 @@ describe('BMW 3 Series', () => {
     ['БМВ 320Li', 'bmw-3-series-g28'],
     ['BMW 320 Li G20', 'bmw-3-series-g28'],
     ['320Li LCI', 'bmw-3-series-g28-lci'],
+    ['BMW G20 M Sport дорест', 'bmw-3-series-g20'],
+    ['BMW G20 рестайлинг M Sport', 'bmw-3-series-g20-lci'],
+    ['BMW 320Li M-пакет', 'bmw-3-series-g28'],
+    ['BMW G28 рест м пакет', 'bmw-3-series-g28-lci'],
   ])('%s выбирает соответствующий кузов', (query, generationId) => {
     expect(searchVehicles(query)[0]?.generation?.id).toBe(generationId);
   });

@@ -20,30 +20,36 @@
   "generationId": "bmw-3-series-g20-lci",
   "body": "sedan",
   "colors": {
-   "white": "cars/bmw-3-series-g20-lci-sedan/photo.webp"
+   "graphite": "cars/bmw-3-series-g20-lci-sedan/m-sport-graphite.webp"
   },
-  "defaultColor": "white",
+  "defaultColor": "graphite",
   "width": 960,
-  "height": 492,
-  "source": "BMW G20 (2022) IMG 7316 (2).jpg — Alexander-93 (Wikimedia Commons). Изменены размер и формат.",
+  "height": 540,
+  "source": "M Sport: иллюстрация ImageGen по фото «BMW G20 (2022) IMG 7316 (2).jpg» (Alexander-93, Wikimedia Commons). Изменены ракурс, окраска и фон.",
   "sourceUrl": "https://commons.wikimedia.org/wiki/File:BMW_G20_%282022%29_IMG_7316_%282%29.jpg",
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-  "createdAt": "2026-12-30"
+  "createdAt": "2026-12-30",
+  "imageKind": "render",
+  "trimLabel": "M Sport"
  },
  "bmw-3-series-g20-sedan": {
   "assetId": "bmw-3-series-g20-sedan",
   "generationId": "bmw-3-series-g20",
   "body": "sedan",
   "colors": {
-   "graphite": "cars/bmw-3-series-g20-sedan/graphite.webp"
+   "graphite": "cars/bmw-3-series-g20-sedan/m-sport-graphite.webp"
   },
   "defaultColor": "graphite",
   "width": 960,
   "height": 540,
-  "source": "Car Image API (carimage.dev), 2020 BMW 3 Series, vehicle veh_be71g4js886rx, front-3-4, paint #3a4045",
-  "license": "Car Image API Free plan — personal, non-commercial use",
-  "createdAt": "2026-10-25"
+  "source": "M Sport: иллюстрация ImageGen по фото «2019 BMW 330i M Sport 2.0 Front.jpg» (Vauxford, Wikimedia Commons). Изменены ракурс, окраска и фон.",
+  "license": "CC BY-SA 4.0",
+  "createdAt": "2026-12-30",
+  "imageKind": "render",
+  "trimLabel": "M Sport",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:2019_BMW_330i_M_Sport_2.0_Front.jpg",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
  },
  "bmw-3-series-g21-wagon": {
   "assetId": "bmw-3-series-g21-wagon",
@@ -66,32 +72,36 @@
   "generationId": "bmw-3-series-g28-lci",
   "body": "sedan",
   "colors": {
-   "white": "cars/bmw-3-series-g28-lci-sedan/photo.webp"
+   "graphite": "cars/bmw-3-series-g28-lci-sedan/m-sport-graphite.webp"
   },
-  "defaultColor": "white",
+  "defaultColor": "graphite",
   "width": 960,
   "height": 540,
-  "source": "2023 BMW 3-Series Gran Sedan 320Li M Sport.jpg — Chanokchon (Wikimedia Commons). Изменены размер и формат.",
+  "source": "M Sport: иллюстрация ImageGen по фото «2023 BMW 3-Series Gran Sedan 320Li M Sport.jpg» (Chanokchon, Wikimedia Commons). Изменены ракурс, окраска и фон.",
   "sourceUrl": "https://commons.wikimedia.org/wiki/File:2023_BMW_3-Series_Gran_Sedan_320Li_M_Sport.jpg",
   "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "createdAt": "2026-12-30"
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "createdAt": "2026-12-30",
+  "imageKind": "render",
+  "trimLabel": "M Sport"
  },
  "bmw-3-series-g28-sedan": {
   "assetId": "bmw-3-series-g28-sedan",
   "generationId": "bmw-3-series-g28",
   "body": "sedan",
   "colors": {
-   "white": "cars/bmw-3-series-g28-sedan/photo.webp"
+   "graphite": "cars/bmw-3-series-g28-sedan/m-sport-graphite.webp"
   },
-  "defaultColor": "white",
+  "defaultColor": "graphite",
   "width": 960,
-  "height": 613,
-  "source": "2021 BMW 3-Series Gran Sedan 320Li Luxury.jpg — Chanokchon (Wikimedia Commons). Изменены размер и формат.",
-  "sourceUrl": "https://commons.wikimedia.org/wiki/File:2021_BMW_3-Series_Gran_Sedan_320Li_Luxury.jpg",
+  "height": 540,
+  "source": "M Sport: иллюстрация ImageGen по фото «2021 BMW 3-Series Gran Sedan 330Li M Sport.jpg» (Chanokchon, Wikimedia Commons). Изменены ракурс, окраска и фон.",
+  "sourceUrl": "https://commons.wikimedia.org/wiki/File:2021_BMW_3-Series_Gran_Sedan_330Li_M_Sport.jpg",
   "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "createdAt": "2026-12-30"
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "createdAt": "2026-12-30",
+  "imageKind": "render",
+  "trimLabel": "M Sport"
  },
  "bmw-5-series-g30-sedan": {
   "assetId": "bmw-5-series-g30-sedan",

@@ -73,7 +73,7 @@ export function CarImage({
   // пока перекраска готовится — исходное изображение (обычно доли секунды)
   const src = tintKey && tinted?.key === tintKey ? tinted.src : url(r.src);
   return (
-    <span className={`car-image ${a.sourceUrl ? 'photo' : ''} ${className}`} style={{ width: '100%', maxWidth: width, aspectRatio: `${a.width} / ${a.height}` }}>
+    <span className={`car-image ${a.sourceUrl && a.imageKind !== 'render' ? 'photo' : ''} ${className}`} style={{ width: '100%', maxWidth: width, aspectRatio: `${a.width} / ${a.height}` }}>
       <img
         key={src}
         src={src}

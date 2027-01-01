@@ -175,17 +175,29 @@ test('BMW G20 и G28 сохраняются отдельно, G28 доступе
   await loadDemo(page);
   await page.getByRole('button', { name: 'Профиль автомобиля' }).click();
   const search = page.getByTestId('car-search');
-  await search.fill('BMW G20');
-  await page.getByRole('button', { name: 'BMW 3 Series G20 · Седан', exact: true }).click();
-  await expect(page.locator('.car-stage img')).toHaveAttribute('src', /bmw-3-series-g20-sedan/);
+  for (const [query, result, generation] of [
+    ['BMW G20 рест M Sport', 'BMW 3 Series G20 LCI · Седан', 'g20-lci'],
+    ['BMW G20 M Sport дорест', 'BMW 3 Series G20 · Седан', 'g20'],
+  ]) {
+    await search.fill(query);
+    await page.getByRole('button', { name: result, exact: true }).click();
+    await expect(page.locator('.car-stage img')).toHaveAttribute('src', new RegExp(generation + '-sedan/m-sport-graphite'));
+    await expect(page.locator('.car-stage-meta')).toContainText('M Sport');
+  }
   await expect(page.getByRole('textbox', { name: 'Двигатель (необязательно)' })).toBeEmpty();
   await page.getByTestId('car-save').click();
   await expect(page.getByRole('button', { name: 'Профиль автомобиля' })).toContainText('G20');
 
   await page.getByRole('button', { name: 'Профиль автомобиля' }).click();
-  await search.fill('BMW 320 Li G20');
-  await page.getByRole('button', { name: 'BMW 3 Series G28 · Удлинённый седан' }).click();
-  await expect(page.locator('.car-stage img')).toHaveAttribute('src', /bmw-3-series-g28-sedan/);
+  for (const [query, result, generation] of [
+    ['BMW G28 рест M Sport', 'BMW 3 Series G28 LCI · Удлинённый седан', 'g28-lci'],
+    ['BMW 320 Li G20', 'BMW 3 Series G28 · Удлинённый седан', 'g28'],
+  ]) {
+    await search.fill(query);
+    await page.getByRole('button', { name: result, exact: true }).click();
+    await expect(page.locator('.car-stage img')).toHaveAttribute('src', new RegExp(generation + '-sedan/m-sport-graphite'));
+    await expect(page.locator('.car-stage-meta')).toContainText('M Sport');
+  }
   await page.getByTestId('car-save').click();
 
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });

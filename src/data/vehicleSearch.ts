@@ -215,6 +215,13 @@ export function searchVehicles(query: string, limit = 30): VehicleHit[] {
   let q = normalizeQuery(query)
     .replace(/\b(3(?:20|25|30))[ -]+(li|i)\b/g, '$1$2')
     .replace(/(?<=[a-zа-я0-9])\s+lci\b/g, '-lci');
+  if (/(?:^|\s)(?:bmw|бмв|[gг]2[08]|3(?:20|25|30)(?:li|i))(?=\s|-|$)/.test(q)) {
+    q = q
+      .replace(/(?:^|\s)[mм][\s-]*(?:sport|спорт|пакет(?:е|ом)?)(?=\s|$)/g, '')
+      .replace(/(?:^|\s)дорест(?:айлинг)?(?=\s|$)/g, '')
+      .replace(/([gг]2[08]|3(?:20|25|30)(?:li|i))\s+рест(?:айлинг)?(?=\s|$)/g, '$1-lci')
+      .trim();
+  }
   // «G20» в запросах 320Li часто обозначает семейство 3 Series. Индекс седана Li — G28.
   if (/\b3(?:20|25|30)li\b/.test(q)) q = q.replace(/(?:^|\s)[gг]20(?=\s|$)/g, '').trim();
   if (!q) return [];
